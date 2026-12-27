@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu App de Esportes</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    /* Navegação por Abas */
+    .abas-topo {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .abas-topo button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background-color: #cbd5e1;
+      color: #0f172a;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .abas-topo button.ativa {
+      background-color: #2563eb;
+      color: #fff;
+    }
+
+    /* Módulo GPS */
+    #mapa-gps {
+      width: 100%;
+      height: 280px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .painel-metricas {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .metrica {
+      background: #e2e8f0;
+      padding: 12px 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .metrica small {
+      display: block;
+      font-size: 0.75rem;
+      color: #475569;
+    }
+
+    .metrica strong {
+      font-size: 1.2rem;
+      color: #0f172a;
+    }
+
+    .botoes-gps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .botoes-gps button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .btn-iniciar { background-color: #16a34a; }
+    .btn-simular { background-color: #7c3aed; }
+    .btn-parar-gps { background-color: #dc2626; }
+
+    .controle-carga {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .controle-carga input {
+      width: 75px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    .controle-carga button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background-color: #16a34a;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .controle-carga button:hover {
+      opacity: 0.9;
+    }
+
+    .msg-salvo {
+      font-size: 0.85rem;
+      color: #16a34a;
+      font-weight: bold;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    .botoes-grupos, .botoes-timer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      justify-content: center;
+    }
+
+    .botoes-grupos button, .botoes-timer button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2563eb;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .botoes-grupos button:hover, .botoes-timer button:hover {
+      opacity: 0.9;
+    }
+
+    .btn-parar {
+      background-color: #dc2626 !important;
+    }
+
+    .box-timer {
+      background: #e2e8f0;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    #display-timer {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .card-exercicio {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-exercicio h4 {
+      margin: 0 0 6px 0;
+      color: #1e40af;
+    }
+
+    .card-exercicio .dica {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botões para alternar entre as abas -->
+  <div class="abas-topo">
+    <button id="btn-aba-musculacao" class="ativa" onclick="trocarAba('musculacao')">Musculação</button>
+    <button id="btn-aba-gps" onclick="trocarAba('gps')">Corrida / Ciclismo</button>
+    <button id="btn-aba-desempenho" onclick="trocarAba('desempenho')">Desempenho & Metas</button>
+  </div>
+
+  <!-- Nova Aba: Corrida e Ciclismo (GPS) -->
+  <section id="modulo-gps" style="display: none;">
+    <h2>Corrida & Ciclismo</h2>
+<div style="margin-bottom: 12px; text-align: center;">
+      <label for="seletor-modalidade"><strong>Modalidade:</strong></label>
+      <select id="seletor-modalidade" onchange="atualizarMetricasGPS()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; margin-left: 6px;">
+        <option value="Corrida">Corrida</option>
+        <option value="Ciclismo">Ciclismo</option>
+        <option value="Caminhada">Caminhada</option>
+        <option value="Trail Run">Trail Run</option>
+      </select>
+    </div>
+    <div class="botoes-gps">
+      <button class="btn-iniciar" onclick="iniciarGPS()">Iniciar GPS</button>
+      <button class="btn-simular" onclick="simularTreino()">Simular Treino</button>
+      <button class="btn-parar-gps" onclick="pararGPS()">Parar</button>
+      <button class="btn-iniciar" onclick="salvarTreinoGPS()">Salvar no Histórico</button>
+      <button style="background-color:#ea580c;" onclick="mostrarHeatmap()">Ver Heatmap</button>
+    </div>
+
+    <div class="painel-metricas">
+      <div class="metrica">
+        <small>Tempo</small>
+        <strong id="gps-tempo">00:00</strong>
+      </div>
+      <div class="metrica">
+        <small>Distância</small>
+        <strong id="gps-distancia">0.00 km</strong>
+      </div>
+      <div class="metrica">
+        <small id="label-ritmo">Pace</small>
+        <strong id="gps-pace">0:00 /km</strong>
+      </div>
+    </div>
+
+    <div id="mapa-gps"></div>
+    <p id="gps-status" style="text-align:center; font-size:0.9rem; color:#475569;"></p>
+  </section>
+<div id="mapa-gps"></div>
+    <p id="gps-status" style="text-align:center; font-size:0.9rem; color:#475569;"></p>
+  </section>
+
+  <!-- 👇 COLE O PASSO C AQUI 👇 -->
+  <section id="modulo-desempenho" style="display: none;">
+    <h2>Desempenho & Metas</h2>
+
+    <!-- 1. Metas Personalizadas -->
+    <div class="card-exercicio">
+      <h4>🎯 Metas Personalizadas (Mensal)</h4>
+      <div class="controle-carga" style="border-top:none; padding-top:0;">
+        <label for="meta-mensal-km">Meta (km):</label>
+        <input type="number" id="meta-mensal-km" value="100" step="5">
+        <button onclick="salvarMetaMensal()">Definir</button>
+      </div>
+      <div style="background:#e2e8f0; border-radius:8px; height:18px; margin-top:10px; overflow:hidden;">
+        <div id="barra-meta" style="background:#16a34a; height:100%; width:0%; transition:width 0.3s;"></div>
+      </div>
+      <p id="texto-meta" style="font-size:0.9rem; margin-top:6px;">0.00 / 100 km (0%)</p>
+    </div>
+
+    <!-- 2. Zonas de Frequência Cardíaca -->
+    <div class="card-exercicio">
+      <h4>❤️ Zonas de Frequência Cardíaca</h4>
+      <div class="controle-carga" style="border-top:none; padding-top:0;">
+        <label for="input-fc-max">FC Máxima (bpm):</label>
+        <input type="number" id="input-fc-max" value="175">
+        <button onclick="calcularZonasFC()">Calcular Zonas</button>
+      </div>
+      <div id="lista-zonas-fc" style="margin-top:10px; font-size:0.9rem;"></div>
+    </div>
+
+    <!-- 3. Calculadora de RAI (Ritmo Ajustado à Inclinação) -->
+    <div class="card-exercicio">
+      <h4>⛰️ Ritmo Ajustado à Inclinação (RAI)</h4>
+      <div class="controle-carga" style="border-top:none; padding-top:0;">
+        <input type="number" id="rai-pace" placeholder="Pace (ex: 7.0)" step="0.1" style="width:110px;">
+        <input type="number" id="rai-inclinacao" placeholder="Inclinação %" step="0.5" style="width:110px;">
+        <button onclick="calcularRAI()">Estimar RAI</button>
+      </div>
+      <p id="resultado-rai" style="font-size:0.95rem; font-weight:bold; color:#1e40af; margin-top:8px;"></p>
+    </div>
+
+    <!-- 4. Estatísticas Cumulativas e Histórico / RPs -->
+    <div class="card-exercicio">
+      <h4>📊 Estatísticas Cumulativas & Histórico</h4>
+      <div id="resumo-estatisticas" style="font-size:0.95rem; margin-bottom:10px;"></div>
+      <div id="lista-historico-gps"></div>
+    </div>
+  </section>
+  <!-- 👆 FIM DO PASSO C 👆 -->
+
+  <section id="modulo-musculacao">
+  <section id="modulo-musculacao">
+    <h2>Musculação</h2>
+
+    <!-- Botões de filtro dos grupos e modalidades -->
+    <div class="botoes-grupos">
+      <button onclick="renderizarTreino('peito')">Peito</button>
+      <button onclick="renderizarTreino('biceps')">Bíceps</button>
+      <button onclick="renderizarTreino('triceps')">Tríceps</button>
+      <button onclick="renderizarTreino('ombros')">Ombros</button>
+      <button onclick="renderizarTreino('costas')">Costas</button>
+      <button onclick="renderizarTreino('pernas')">Pernas</button>
+      <button onclick="renderizarTreino('core')">Core</button>
+      <button onclick="renderizarTreino('corrida')">Corrida</button>
+      <button onclick="renderizarTreino('caminhada')">Caminhada</button>
+      <button onclick="renderizarTreino('trail')">Trail Run</button>
+    </div>
+
+    <!-- Timer de descanso -->
+    <div class="box-timer">
+      <div id="display-timer">00:00</div>
+      <p id="status-timer">Escolha o tempo de descanso:</p>
+      <div class="botoes-timer">
+        <button onclick="iniciarDescanso(45)">45s</button>
+        <button onclick="iniciarDescanso(60)">60s</button>
+        <button onclick="iniciarDescanso(90)">90s</button>
+        <button class="btn-parar" onclick="pararDescanso()">Parar</button>
+      </div>
+    </div>
+
+    <!-- Onde o JavaScript vai desenhar os cards -->
+    <div id="lista-exercicios"></div>
+  </section>
+
+  <!-- Conecta o arquivo de lógica (JavaScript) -->
+  <script src="app.js"></script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+</script>
+</body>
+</html>
