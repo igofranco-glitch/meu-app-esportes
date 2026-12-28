@@ -3,343 +3,370 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meu App de Esportes</title>
+  <title>Sport Pro Fit</title>
   <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#0284c7">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    /* Navegação por Abas */
-    .abas-topo {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .abas-topo button {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      background-color: #cbd5e1;
-      color: #0f172a;
-      font-weight: bold;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .abas-topo button.ativa {
-      background-color: #2563eb;
-      color: #fff;
-    }
-
-    /* Módulo GPS */
-    #mapa-gps {
-      width: 100%;
-      height: 280px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      margin-bottom: 16px;
-    }
-
-    .painel-metricas {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .metrica {
-      background: #e2e8f0;
-      padding: 12px 8px;
-      border-radius: 10px;
-      text-align: center;
-    }
-
-    .metrica small {
-      display: block;
-      font-size: 0.75rem;
-      color: #475569;
-    }
-
-    .metrica strong {
-      font-size: 1.2rem;
-      color: #0f172a;
-    }
-
-    .botoes-gps {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-
-    .botoes-gps button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      font-weight: bold;
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .btn-iniciar { background-color: #16a34a; }
-    .btn-simular { background-color: #7c3aed; }
-    .btn-parar-gps { background-color: #dc2626; }
-
-    .controle-carga {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    .controle-carga input {
-      width: 75px;
-      padding: 6px 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.95rem;
-    }
-
-    .controle-carga button {
-      padding: 6px 12px;
-      border: none;
-      border-radius: 6px;
-      background-color: #16a34a;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .controle-carga button:hover {
-      opacity: 0.9;
-    }
-
-    .msg-salvo {
-      font-size: 0.85rem;
-      color: #16a34a;
-      font-weight: bold;
-    }
-
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    h2 {
-      margin-top: 0;
-    }
-
-    .botoes-grupos, .botoes-timer {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-      justify-content: center;
-    }
-
-    .botoes-grupos button, .botoes-timer button {
-      padding: 10px 14px;
-      border: none;
-      border-radius: 8px;
-      background-color: #2563eb;
-      color: #fff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .botoes-grupos button:hover, .botoes-timer button:hover {
-      opacity: 0.9;
-    }
-
-    .btn-parar {
-      background-color: #dc2626 !important;
-    }
-
-    .box-timer {
-      background: #e2e8f0;
-      padding: 16px;
-      border-radius: 12px;
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    #display-timer {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: #0f172a;
-    }
-
-    .card-exercicio {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    }
-
-    .card-exercicio h4 {
-      margin: 0 0 6px 0;
-      color: #1e40af;
-    }
-
-    .card-exercicio .dica {
-      font-size: 0.9rem;
-      color: #475569;
-      margin-top: 6px;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Botões para alternar entre as abas -->
-  <div class="abas-topo">
-    <button id="btn-aba-musculacao" class="ativa" onclick="trocarAba('musculacao')">Musculação</button>
-    <button id="btn-aba-gps" onclick="trocarAba('gps')">Corrida / Ciclismo</button>
-    <button id="btn-aba-desempenho" onclick="trocarAba('desempenho')">Desempenho & Metas</button>
-  </div>
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-logo">⚡ SPORT PRO FIT</div>
 
-  <!-- Nova Aba: Corrida e Ciclismo (GPS) -->
-  <section id="modulo-gps" style="display: none;">
-    <h2>Corrida & Ciclismo</h2>
-<div style="margin-bottom: 12px; text-align: center;">
-      <label for="seletor-modalidade"><strong>Modalidade:</strong></label>
-      <select id="seletor-modalidade" onchange="atualizarMetricasGPS()" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 0.95rem; margin-left: 6px;">
-        <option value="Corrida">Corrida</option>
-        <option value="Ciclismo">Ciclismo</option>
-        <option value="Caminhada">Caminhada</option>
-        <option value="Trail Run">Trail Run</option>
-      </select>
-    </div>
-    <div class="botoes-gps">
-      <button class="btn-iniciar" onclick="iniciarGPS()">Iniciar GPS</button>
-      <button class="btn-simular" onclick="simularTreino()">Simular Treino</button>
-      <button class="btn-parar-gps" onclick="pararGPS()">Parar</button>
-      <button class="btn-iniciar" onclick="salvarTreinoGPS()">Salvar no Histórico</button>
-      <button style="background-color:#ea580c;" onclick="mostrarHeatmap()">Ver Heatmap</button>
-    </div>
+      <nav class="menu-abas">
+        <button id="btn-aba-musculacao" class="ativa" onclick="trocarAba('musculacao')">Musculação</button>
+        <button id="btn-aba-gps" onclick="trocarAba('gps')">Corrida / Ciclismo</button>
+        <button id="btn-aba-desempenho" onclick="trocarAba('desempenho')">Desempenho & Metas</button>
+      </nav>
 
-    <div class="painel-metricas">
-      <div class="metrica">
-        <small>Tempo</small>
-        <strong id="gps-tempo">00:00</strong>
-      </div>
-      <div class="metrica">
-        <small>Distância</small>
-        <strong id="gps-distancia">0.00 km</strong>
-      </div>
-      <div class="metrica">
-        <small id="label-ritmo">Pace</small>
-        <strong id="gps-pace">0:00 /km</strong>
+      <div class="topbar-right">
+        <input type="text" class="topbar-search" placeholder="Search">
+        <div class="topbar-avatar">IF</div>
+        <span class="topbar-user">Igo Franco</span>
       </div>
     </div>
+  </header>
 
-    <div id="mapa-gps"></div>
-    <p id="gps-status" style="text-align:center; font-size:0.9rem; color:#475569;"></p>
-  </section>
-<div id="mapa-gps"></div>
-    <p id="gps-status" style="text-align:center; font-size:0.9rem; color:#475569;"></p>
-  </section>
+  <!-- GRADE PRINCIPAL 3 COLUNAS -->
+  <main class="dashboard-grid">
 
-  <!-- 👇 COLE O PASSO C AQUI 👇 -->
-  <section id="modulo-desempenho" style="display: none;">
-    <h2>Desempenho & Metas</h2>
+    <!-- COLUNA ESQUERDA: PERFIL -->
+    <aside class="col-esquerda">
+      <div class="card-painel perfil-card">
+        <div class="perfil-topo">
+          <div class="perfil-avatar">IF</div>
+          <div class="perfil-info">
+            <div class="perfil-nome">Igo Franco</div>
+            <div class="perfil-local">📍 Brasília, DF</div>
+          </div>
+        </div>
 
-    <!-- 1. Metas Personalizadas -->
-    <div class="card-exercicio">
-      <h4>🎯 Metas Personalizadas (Mensal)</h4>
-      <div class="controle-carga" style="border-top:none; padding-top:0;">
-        <label for="meta-mensal-km">Meta (km):</label>
-        <input type="number" id="meta-mensal-km" value="100" step="5">
-        <button onclick="salvarMetaMensal()">Definir</button>
+        <div class="perfil-stats">
+          <div><strong>171 km</strong><small>Mês</small></div>
+          <div><strong>170</strong><small>min</small></div>
+          <div><strong>399</strong><small>Atividades</small></div>
+        </div>
+
+        <div class="perfil-bloco">
+          <small class="label-suave">Foco</small>
+          <p class="valor-destaque">Corrida & Musculação</p>
+        </div>
+
+        <div class="perfil-bloco perfil-streak">
+          <div>
+            <small class="label-suave">Sequência atual</small>
+            <p class="valor-destaque">4 dias seguidos</p>
+          </div>
+          <svg viewBox="0 0 80 28" class="mini-sparkline">
+            <polyline points="2,22 16,16 30,20 44,8 58,18 76,6" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="76" y1="6" x2="76" y2="24" stroke="#10b981" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
-      <div style="background:#e2e8f0; border-radius:8px; height:18px; margin-top:10px; overflow:hidden;">
-        <div id="barra-meta" style="background:#16a34a; height:100%; width:0%; transition:width 0.3s;"></div>
+    </aside>
+
+    <!-- COLUNA CENTRAL: CONTEÚDO -->
+    <div class="col-centro">
+
+      <!-- ABA 1: MUSCULAÇÃO -->
+      <section id="modulo-musculacao">
+
+        <!-- CARD PRINCIPAL: RESUMO + MAPA MUSCULAR -->
+        <div class="card-painel">
+          <div class="card-header-flex">
+            <div>
+              <h2>Musculação <span class="dot-sep">•</span> <span class="texto-suave">Hoje</span></h2>
+            </div>
+            <span class="badge-tag">Treino de Hipertrofia A</span>
+          </div>
+
+          <div class="metricas-linha">
+            <div class="metrica-item">
+              <div class="metrica-icone">⏱️</div>
+              <div>
+                <small>Tempo</small>
+                <strong id="musc-tempo">18min 08s</strong>
+              </div>
+            </div>
+            <div class="metrica-item">
+              <div class="metrica-icone">📈</div>
+              <div>
+                <small>FC Média</small>
+                <strong id="musc-fc">91 bpm</strong>
+              </div>
+            </div>
+            <div class="metrica-item">
+              <div class="metrica-icone">🏋️</div>
+              <div>
+                <small>Volume Total</small>
+                <strong id="musc-volume">4.125 kg</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="divisor"></div>
+
+          <div class="botoes-grupos" style="margin-bottom: 12px;">
+            <button onclick="renderizarTreino('peito')">Peito</button>
+            <button onclick="renderizarTreino('biceps')">Bíceps</button>
+            <button onclick="renderizarTreino('triceps')">Tríceps</button>
+            <button onclick="renderizarTreino('ombros')">Ombros</button>
+            <button onclick="renderizarTreino('costas')">Costas</button>
+            <button onclick="renderizarTreino('pernas')">Pernas</button>
+            <button onclick="renderizarTreino('core')">Core</button>
+          </div>
+
+          <h3 class="subtitulo-secao">Mapa Muscular de Ativação (Frente e Costas)</h3>
+
+          <!-- Mapa Muscular com Rótulos -->
+          <div class="mapa-muscular-pro">
+            <!-- Frente -->
+            <div class="mapa-lado">
+              <svg viewBox="0 0 220 260" class="svg-mapa-pro">
+                <!-- Linhas e Rótulos -->
+                <line x1="60" y1="62" x2="94" y2="62" stroke="#94a3b8" stroke-width="1"/>
+                <text x="54" y="65" text-anchor="end" class="svg-label">Peitoral</text>
+
+                <line x1="154" y1="78" x2="178" y2="78" stroke="#94a3b8" stroke-width="1"/>
+                <text x="182" y="81" text-anchor="start" class="svg-label">Bíceps</text>
+
+                <line x1="126" y1="100" x2="178" y2="100" stroke="#94a3b8" stroke-width="1"/>
+                <text x="182" y="103" text-anchor="start" class="svg-label">Abs/Core</text>
+
+                <line x1="58" y1="168" x2="94" y2="168" stroke="#94a3b8" stroke-width="1"/>
+                <text x="54" y="171" text-anchor="end" class="svg-label">Quadríceps</text>
+
+                <!-- Silhueta Frente -->
+                <g transform="translate(50, 0)">
+                  <circle cx="60" cy="24" r="14" class="corpo-base"/>
+                  <path d="M40 44 L80 44 L88 95 L78 135 L42 135 L32 95 Z" class="corpo-base"/>
+                  <rect x="18" y="48" width="14" height="70" rx="7" class="corpo-base"/>
+                  <rect x="88" y="48" width="14" height="70" rx="7" class="corpo-base"/>
+                  <rect x="42" y="138" width="16" height="96" rx="8" class="corpo-base"/>
+                  <rect x="62" y="138" width="16" height="96" rx="8" class="corpo-base"/>
+
+                  <!-- Músculos Ativáveis -->
+                  <rect x="38" y="48" width="20" height="22" rx="6" class="musculo musc-peito ativo"/>
+                  <rect x="62" y="48" width="20" height="22" rx="6" class="musculo musc-peito ativo"/>
+                  <circle cx="32" cy="52" r="9" class="musculo musc-ombros"/>
+                  <circle cx="88" cy="52" r="9" class="musculo musc-ombros"/>
+                  <rect x="19" y="64" width="11" height="26" rx="5" class="musculo musc-biceps"/>
+                  <rect x="90" y="64" width="11" height="26" rx="5" class="musculo musc-biceps"/>
+                  <rect x="46" y="74" width="12" height="14" rx="3" class="musculo musc-core"/>
+                  <rect x="62" y="74" width="12" height="14" rx="3" class="musculo musc-core"/>
+                  <rect x="46" y="91" width="12" height="14" rx="3" class="musculo musc-core"/>
+                  <rect x="62" y="91" width="12" height="14" rx="3" class="musculo musc-core"/>
+                  <rect x="43" y="142" width="14" height="46" rx="6" class="musculo musc-pernas"/>
+                  <rect x="63" y="142" width="14" height="46" rx="6" class="musculo musc-pernas"/>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Costas -->
+            <div class="mapa-lado">
+              <svg viewBox="0 0 220 260" class="svg-mapa-pro">
+                <!-- Linhas e Rótulos -->
+                <line x1="60" y1="68" x2="94" y2="68" stroke="#94a3b8" stroke-width="1"/>
+                <text x="54" y="65" text-anchor="end" class="svg-label">Dorsais /</text>
+                <text x="54" y="77" text-anchor="end" class="svg-label">Costas</text>
+
+                <line x1="154" y1="78" x2="178" y2="78" stroke="#94a3b8" stroke-width="1"/>
+                <text x="182" y="81" text-anchor="start" class="svg-label">Tríceps</text>
+
+                <line x1="130" y1="126" x2="178" y2="126" stroke="#94a3b8" stroke-width="1"/>
+                <text x="182" y="129" text-anchor="start" class="svg-label">Glúteos</text>
+
+                <line x1="128" y1="206" x2="178" y2="206" stroke="#94a3b8" stroke-width="1"/>
+                <text x="182" y="209" text-anchor="start" class="svg-label">Panturrilha</text>
+
+                <!-- Silhueta Costas -->
+                <g transform="translate(50, 0)">
+                  <circle cx="60" cy="24" r="14" class="corpo-base"/>
+                  <path d="M40 44 L80 44 L88 95 L78 135 L42 135 L32 95 Z" class="corpo-base"/>
+                  <rect x="18" y="48" width="14" height="70" rx="7" class="corpo-base"/>
+                  <rect x="88" y="48" width="14" height="70" rx="7" class="corpo-base"/>
+                  <rect x="42" y="138" width="16" height="96" rx="8" class="corpo-base"/>
+                  <rect x="62" y="138" width="16" height="96" rx="8" class="corpo-base"/>
+
+                  <!-- Músculos Ativáveis -->
+                  <path d="M38 48 L58 48 L58 96 L42 88 Z" class="musculo musc-costas"/>
+                  <path d="M62 48 L82 48 L78 88 L62 96 Z" class="musculo musc-costas"/>
+                  <circle cx="32" cy="52" r="9" class="musculo musc-ombros"/>
+                  <circle cx="88" cy="52" r="9" class="musculo musc-ombros"/>
+                  <rect x="19" y="64" width="11" height="28" rx="5" class="musculo musc-triceps"/>
+                  <rect x="90" y="64" width="11" height="28" rx="5" class="musculo musc-triceps"/>
+                  <ellipse cx="50" cy="126" rx="10" ry="12" class="musculo musc-pernas"/>
+                  <ellipse cx="70" cy="126" rx="10" ry="12" class="musculo musc-pernas"/>
+                  <rect x="44" y="146" width="12" height="42" rx="6" class="musculo musc-pernas"/>
+                  <rect x="64" y="146" width="12" height="42" rx="6" class="musculo musc-pernas"/>
+                  <rect x="44" y="194" width="12" height="28" rx="5" class="musculo musc-pernas"/>
+                  <rect x="64" y="194" width="12" height="28" rx="5" class="musculo musc-pernas"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p id="legenda-mapa" class="legenda-mapa">Músculo Ativado: Peito</p>
+        </div>
+
+        <!-- CRONÔMETRO DE DESCANSO HORIZONTAL -->
+        <div class="card-painel timer-horizontal">
+          <div class="timer-esq">
+            <div class="timer-anel"></div>
+            <div>
+              <small class="label-suave">Cronômetro de Descanso</small>
+              <div id="display-timer">00:00</div>
+            </div>
+          </div>
+          <div class="botoes-timer">
+            <button onclick="iniciarDescanso(45)">45s</button>
+            <button onclick="iniciarDescanso(60)">60s</button>
+            <button onclick="iniciarDescanso(90)">90s</button>
+            <button onclick="iniciarDescanso(15)">+15s</button>
+            <button class="btn-parar" onclick="pararDescanso()">Pausar</button>
+          </div>
+        </div>
+
+        <!-- LISTA DE EXERCÍCIOS -->
+        <div class="card-painel">
+          <h3 style="margin-bottom: 12px;">Exercícios Realizados</h3>
+          <div id="lista-exercicios"></div>
+        </div>
+      </section>
+
+      <!-- ABA 2: GPS -->
+      <section id="modulo-gps" style="display: none;">
+        <div class="card-painel">
+          <div class="card-header-flex">
+            <h2>Rastreamento GPS</h2>
+            <select id="seletor-modalidade" onchange="atualizarMetricasGPS()" class="select-modalidade">
+              <option value="Corrida">Corrida</option>
+              <option value="Caminhada">Caminhada</option>
+              <option value="Ciclismo">Ciclismo</option>
+              <option value="Trail Run">Trail Run</option>
+              <option value="Natação">Natação</option>
+            </select>
+          </div>
+
+          <div class="metricas-linha">
+            <div class="metrica-item">
+              <div class="metrica-icone">⏱️</div>
+              <div><small>Tempo</small><strong id="gps-tempo">00:00</strong></div>
+            </div>
+            <div class="metrica-item">
+              <div class="metrica-icone">📏</div>
+              <div><small>Distância</small><strong id="gps-distancia">0.00 km</strong></div>
+            </div>
+            <div class="metrica-item">
+              <div class="metrica-icone">⚡</div>
+              <div><small id="label-ritmo">Pace</small><strong id="gps-pace">0:00 /km</strong></div>
+            </div>
+          </div>
+
+          <div id="mapa-gps"></div>
+          <p id="gps-status" style="text-align:center; font-size:0.86rem; color:#64748b; margin-bottom:10px;">Pronto para iniciar.</p>
+
+          <div class="botoes-gps">
+            <button onclick="iniciarGPS()">Iniciar GPS</button>
+            <button onclick="simularTreino()" style="background:#0f172a;">Simular Treino</button>
+            <button onclick="pararGPS()" style="background:#dc2626;">Parar</button>
+            <button onclick="salvarTreinoGPS()" style="background:#10b981;">Salvar Treino</button>
+            <button onclick="mostrarHeatmap()" style="background:#64748b;">Heatmap</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: DESEMPENHO & METAS -->
+      <section id="modulo-desempenho" style="display: none;">
+        <div class="card-painel">
+          <h2 style="margin-bottom:12px;">Desempenho & Metas</h2>
+          <div style="margin-bottom:16px;">
+            <label for="meta-mensal-km" style="font-size:0.88rem; font-weight:700;">Meta Mensal (km):</label>
+            <input type="number" id="meta-mensal-km" value="100" class="input-clean">
+            <button onclick="salvarMetaMensal()" class="btn-verde">Salvar</button>
+
+            <div class="barra-fundo">
+              <div id="barra-meta" class="barra-preenchida"></div>
+            </div>
+            <p id="texto-meta" class="label-suave">0.00 / 100 km (0%)</p>
+          </div>
+          <div id="resumo-estatisticas" class="box-cinza"></div>
+        </div>
+
+        <div class="card-painel">
+          <h3 style="margin-bottom:10px;">🗓️ Histórico de Treinos</h3>
+          <div id="lista-historico-gps"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLUNA DIREITA: METAS, ZONAS FC E RAI -->
+    <aside class="col-direita">
+
+      <!-- Meta da Semana (Anel Circular Verde Esmeralda) -->
+      <div class="card-painel" style="text-align: center;">
+        <h3 style="text-align:left; margin-bottom:12px;">🎯 Meta da Semana</h3>
+        <div class="anel-meta">
+          <div class="anel-meta-centro">
+            <strong>16 / 30 km</strong>
+            <span>53%</span>
+          </div>
+        </div>
+        <p class="texto-consistencia">Consistência: <strong>Excelente</strong></p>
       </div>
-      <p id="texto-meta" style="font-size:0.9rem; margin-top:6px;">0.00 / 100 km (0%)</p>
-    </div>
 
-    <!-- 2. Zonas de Frequência Cardíaca -->
-    <div class="card-exercicio">
-      <h4>❤️ Zonas de Frequência Cardíaca</h4>
-      <div class="controle-carga" style="border-top:none; padding-top:0;">
-        <label for="input-fc-max">FC Máxima (bpm):</label>
-        <input type="number" id="input-fc-max" value="175">
-        <button onclick="calcularZonasFC()">Calcular Zonas</button>
+      <!-- Zonas de Frequência Cardíaca -->
+      <div class="card-painel">
+        <h3 style="margin-bottom:2px;">❤️ Zonas de Frequência Cardíaca</h3>
+        <small class="label-suave" style="display:block; margin-bottom:12px;">(FC Máx: 175 bpm)</small>
+
+        <div class="zona-fc">
+          <div class="zona-topo"><span><strong>Z1</strong> Recuperação</span><span>90–105 bpm</span></div>
+          <div class="zona-barra"><div style="width:35%; background:#38bdf8;"></div></div>
+        </div>
+        <div class="zona-fc">
+          <div class="zona-topo"><span><strong>Z2</strong> Aeróbico</span><span>105–122 bpm</span></div>
+          <div class="zona-barra"><div style="width:50%; background:#10b981;"></div></div>
+        </div>
+        <div class="zona-fc">
+          <div class="zona-topo"><span><strong>Z3</strong> Ritmo</span><span>122–140 bpm</span></div>
+          <div class="zona-barra"><div style="width:65%; background:#facc15;"></div></div>
+        </div>
+        <div class="zona-fc">
+          <div class="zona-topo"><span><strong>Z4</strong> Limiar</span><span>140–158 bpm</span></div>
+          <div class="zona-barra"><div style="width:82%; background:#fb923c;"></div></div>
+        </div>
+        <div class="zona-fc">
+          <div class="zona-topo"><span><strong>Z5</strong> Anaeróbico</span><span>158–175 bpm</span></div>
+          <div class="zona-barra"><div style="width:96%; background:#ef4444;"></div></div>
+        </div>
       </div>
-      <div id="lista-zonas-fc" style="margin-top:10px; font-size:0.9rem;"></div>
-    </div>
 
-    <!-- 3. Calculadora de RAI (Ritmo Ajustado à Inclinação) -->
-    <div class="card-exercicio">
-      <h4>⛰️ Ritmo Ajustado à Inclinação (RAI)</h4>
-      <div class="controle-carga" style="border-top:none; padding-top:0;">
-        <input type="number" id="rai-pace" placeholder="Pace (ex: 7.0)" step="0.1" style="width:110px;">
-        <input type="number" id="rai-inclinacao" placeholder="Inclinação %" step="0.5" style="width:110px;">
-        <button onclick="calcularRAI()">Estimar RAI</button>
+      <!-- Ritmo Ajustado à Inclinação (RAI) -->
+      <div class="card-painel">
+        <h3 style="margin-bottom:10px;">📊 Ritmo Ajustado à Inclinação (RAI)</h3>
+        <div class="rai-linha"><span>Pace</span><strong>5:12/km</strong></div>
+        <div class="rai-linha"><span>Inclinação</span><strong style="color:#10b981;">+4.5%</strong></div>
+        <div class="divisor" style="margin:8px 0;"></div>
+        <div class="rai-linha"><span>RAI estimado</span><strong style="color:#0284c7;">4:38/km</strong></div>
       </div>
-      <p id="resultado-rai" style="font-size:0.95rem; font-weight:bold; color:#1e40af; margin-top:8px;"></p>
-    </div>
 
-    <!-- 4. Estatísticas Cumulativas e Histórico / RPs -->
-    <div class="card-exercicio">
-      <h4>📊 Estatísticas Cumulativas & Histórico</h4>
-      <div id="resumo-estatisticas" style="font-size:0.95rem; margin-bottom:10px;"></div>
-      <div id="lista-historico-gps"></div>
-    </div>
-  </section>
-  <!-- 👆 FIM DO PASSO C 👆 -->
-
-  <section id="modulo-musculacao">
-  <section id="modulo-musculacao">
-    <h2>Musculação</h2>
-
-    <!-- Botões de filtro dos grupos e modalidades -->
-    <div class="botoes-grupos">
-      <button onclick="renderizarTreino('peito')">Peito</button>
-      <button onclick="renderizarTreino('biceps')">Bíceps</button>
-      <button onclick="renderizarTreino('triceps')">Tríceps</button>
-      <button onclick="renderizarTreino('ombros')">Ombros</button>
-      <button onclick="renderizarTreino('costas')">Costas</button>
-      <button onclick="renderizarTreino('pernas')">Pernas</button>
-      <button onclick="renderizarTreino('core')">Core</button>
-      <button onclick="renderizarTreino('corrida')">Corrida</button>
-      <button onclick="renderizarTreino('caminhada')">Caminhada</button>
-      <button onclick="renderizarTreino('trail')">Trail Run</button>
-    </div>
-
-    <!-- Timer de descanso -->
-    <div class="box-timer">
-      <div id="display-timer">00:00</div>
-      <p id="status-timer">Escolha o tempo de descanso:</p>
-      <div class="botoes-timer">
-        <button onclick="iniciarDescanso(45)">45s</button>
-        <button onclick="iniciarDescanso(60)">60s</button>
-        <button onclick="iniciarDescanso(90)">90s</button>
-        <button class="btn-parar" onclick="pararDescanso()">Parar</button>
+      <!-- Últimos Treinos -->
+      <div class="card-painel">
+        <h3 style="margin-bottom:10px;">🗓️ Últimos Treinos</h3>
+        <div class="ultimo-treino"><span>🏊 Natação Matinal</span><strong>1.425m</strong></div>
+        <div class="ultimo-treino"><span>🏃 Corrida</span><strong>8.2 km</strong></div>
+        <div class="ultimo-treino"><span>🚴 Pedalada</span><strong>21.5 km</strong></div>
       </div>
-    </div>
 
-    <!-- Onde o JavaScript vai desenhar os cards -->
-    <div id="lista-exercicios"></div>
-  </section>
+    </aside>
+  </main>
 
-  <!-- Conecta o arquivo de lógica (JavaScript) -->
-  <script src="app.js"></script>
-  <script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js");
-  }
-</script>
+  <!-- Carrega o JavaScript -->
+  <script src="app.js?v=3"></script>
 </body>
 </html>
