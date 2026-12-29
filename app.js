@@ -59,9 +59,7 @@ async function ativarWakeLock() {
     if ("wakeLock" in navigator) {
       wakeLockRef = await navigator.wakeLock.request("screen");
     }
-  } catch (e) {
-    // Navegador sem suporte ou em economia de energia
-  }
+  } catch (e) {}
 }
 
 function desativarWakeLock() {
@@ -77,7 +75,6 @@ function selecionarModalidade(mod, btnEl) {
   modalidadeSelecionada = mod;
   document.querySelectorAll(".card-modalidade").forEach(b => b.classList.remove("selecionada"));
   if (btnEl) btnEl.classList.add("selecionada");
-  // Esconde a escolha de músculos no início (agora é na hora de salvar)
   const boxMusc = document.getElementById("box-escolha-musculos");
   if (boxMusc) boxMusc.style.display = "none";
 }
@@ -121,7 +118,6 @@ function iniciarSessaoTreino() {
     const isCorridaOuCiclismo =
       modalidadeSelecionada === "Corrida" || modalidadeSelecionada === "Ciclismo";
 
-    // Auto-pause após 15 segundos parado (somente Corrida e Ciclismo, quando não pausado manualmente)
     if (isCorridaOuCiclismo && !sessaoPausada && coordsRota.length > 0) {
       const paradoSeg = (Date.now() - ultimoMovimentoMs) / 1000;
       const statusEl = document.getElementById("gps-status");
@@ -144,7 +140,6 @@ function iniciarSessaoTreino() {
   document.getElementById("ativo-mapa-container").style.display = isMusc ? "none" : "block";
 
   if (isMusc) {
-    // Mostra todos os grupos para consulta durante o treino
     renderizarExerciciosSessao(["peito", "costas", "biceps", "triceps", "ombros", "pernas", "core"]);
   } else {
     setTimeout(() => {
@@ -256,44 +251,17 @@ function salvarMusculosDoResumo() {
 }
 
 // ==========================================
-// 3. FEED INTERATIVO (COM EXCLUIR)
+// 3. FEED INTERATIVO (SEM DADOS FALSOS, COM EDITAR E EXCLUIR)
 // ==========================================
 function obterHistoricoInicial() {
-  let hist = JSON.parse(localStorage.getItem("historico_gps") || "[]");
-  if (hist.length === 0) {
-    hist = [
-      {
-        id: 101,
-        data: "Hoje",
-        hora: "07:46",
-        modalidade: "Ciclismo",
-        distanciaKm: 21.5,
-        tempoSeg: 3420,
-        grupos: [],
-        rota: [],
-        amigos: ["Alexandre Sena"],
-        kudos: 4,
-        curtido: false,
-        comentarios: [{ autor: "Alexandre Sena", texto: "Pedal forte demais hoje!" }]
-      },
-      {
-        id: 102,
-        data: "Ontem",
-        hora: "18:15",
-        modalidade: "Corrida",
-        distanciaKm: 8.2,
-        tempoSeg: 3120,
-        grupos: [],
-        rota: [],
-        amigos: [],
-        kudos: 2,
-        curtido: false,
-        comentarios: []
-      }
-    ];
-    localStorage.setItem("historico_gps", JSON.stringify(hist));
+  try {
+    const salvo = localStorage.getItem("historico_gps");
+    if (salvo === null) return [];
+    const parsed = JSON.parse(salvo);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
   }
-  return hist;
 }
 
 function deletarTreino(id) {
@@ -301,6 +269,49 @@ function deletarTreino(id) {
   const hist = obterHistoricoInicial().filter(t => t.id !== id);
   localStorage.setItem("historico_gps", JSON.stringify(hist));
   renderizarFeed();
+  renderizarRotasSalvas();
+  atualizarPerfil();
+  atualizarMetaUI();
+}
+
+function editarTreino(id) {
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === id);
+  if (!item) return;
+
+  const novaMod = prompt("Modalidade (Musculação, Corrida, Ciclismo, Natação):", item.modalidade || "Corrida");
+  if (novaMod === null) return;
+  item.modalidade = novaMod.trim() || item.modalidade;
+
+  if (item.modalidade !== "Musculação") {
+    const novaDist = prompt("Distância (em km):", String(item.distanciaKm ?? 0));
+    if (novaDist !== null) {
+      const num = parseFloat(novaDist.replace(",", "."));
+      if (!isNaN(num) && num >= 0) item.distanciaKm = Number(num.toFixed(2));
+    }
+  } else {
+    item.distanciaKm = 0;
+  }
+
+  const novoTempo = prompt("Tempo no formato HH:MM:SS (ex: 00:45:00):", formatarHMS(item.tempoSeg || 0));
+  if (novoTempo !== null) {
+    const partes = novoTempo.trim().split(":").map(Number);
+    if (partes.length === 3 && partes.every(n => !isNaN(n) && n >= 0)) {
+      item.tempoSeg = partes[0] * 3600 + partes[1] * 60 + partes[2];
+    }
+  }
+
+  const novosAmigos = prompt("Atletas que treinaram com você (separe por vírgula ou deixe vazio):", (item.amigos || []).join(", "));
+  if (novosAmigos !== null) {
+    item.amigos = novosAmigos
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+  renderizarRotasSalvas();
   atualizarPerfil();
   atualizarMetaUI();
 }
@@ -309,6 +320,11 @@ function renderizarFeed() {
   const feed = document.getElementById("feed-atividades");
   if (!feed) return;
   const hist = obterHistoricoInicial();
+
+  if (hist.length === 0) {
+    feed.innerHTML = `<div class="card-feed" style="text-align:center;"><p class="texto-cinza">Nenhuma atividade gravada ainda. Toque em <strong>Treino</strong> para começar!</p></div>`;
+    return;
+  }
 
   feed.innerHTML = hist.map(t => {
     const isMusc = t.modalidade === "Musculação";
@@ -338,7 +354,10 @@ function renderizarFeed() {
               <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade} • Brasília, DF</div>
             </div>
           </div>
-          <button class="btn-secundario-mini" style="color:#ef4444; border-color:#fecaca;" onclick="deletarTreino(${t.id})" title="Excluir treino">🗑️</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-editar-treino" onclick="editarTreino(${t.id})" title="Editar treino">✏️ Editar</button>
+            <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})" title="Excluir treino">🗑️ Excluir</button>
+          </div>
         </div>
         ${amigosHtml}
         <h3 class="feed-titulo">${titulo}</h3>
@@ -356,7 +375,7 @@ function renderizarFeed() {
         <div class="comentarios-box">
           ${comentariosHtml}
           <div class="comentario-form">
-            <input type="text" id="com-${t.id}" class="input-clean" style="flex:1; padding:5px 8px; font-size:0.78rem;" placeholder="Comentar treino...">
+            <input type="text" id="com-${t.id}" class="input-clean" style="flex:1; padding:5px 8px; font-size:16px;" placeholder="Comentar treino...">
             <button class="btn-mini-laranja" style="padding:4px 10px;" onclick="enviarComentario(${t.id})">Enviar</button>
           </div>
         </div>
@@ -694,9 +713,7 @@ function iniciarGPS() {
           distanciaKm += t;
           coordsRota.push([lat, lng]);
           ultimoMovimentoMs = Date.now();
-          if (autoPausado) {
-            autoPausado = false;
-          }
+          if (autoPausado) autoPausado = false;
         }
       } else {
         coordsRota.push([lat, lng]);
@@ -767,7 +784,7 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
 }
 
 // ==========================================
-// 7. PERFIL E REGISTRO SEMANAL (COM EXCLUIR)
+// 7. PERFIL E REGISTRO SEMANAL (COM EDITAR E EXCLUIR)
 // ==========================================
 function atualizarPerfil() {
   const hist = obterHistoricoInicial();
@@ -794,15 +811,18 @@ function atualizarPerfil() {
 
   const lista = document.getElementById("lista-historico");
   if (lista) {
-    lista.innerHTML = hist.map(t => `
-      <div class="ultimo-treino" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span>${t.data} • <strong>${t.modalidade}</strong> ${t.amigos?.length ? `(+${t.amigos.join(", ")})` : ""}</span>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <strong>${formatarHMS(t.tempoSeg || 0)}</strong>
-          <button class="btn-secundario-mini" style="color:#ef4444; border-color:#fecaca;" onclick="deletarTreino(${t.id})">🗑️</button>
-        </div>
-      </div>
-    `).join("");
+    lista.innerHTML = hist.length
+      ? hist.map(t => `
+          <div class="ultimo-treino">
+            <span>${t.data} • <strong>${t.modalidade}</strong> ${t.amigos?.length ? `(+${t.amigos.join(", ")})` : ""}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong>${formatarHMS(t.tempoSeg || 0)}</strong>
+              <button class="btn-editar-treino" onclick="editarTreino(${t.id})" title="Editar">✏️</button>
+              <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})" title="Excluir">🗑️</button>
+            </div>
+          </div>
+        `).join("")
+      : `<p class="texto-cinza">Nenhum treino registrado ainda.</p>`;
   }
 }
 

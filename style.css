@@ -161,6 +161,37 @@ body {
 .feed-stats small { display: block; font-size: 0.72rem; color: var(--cor-cinza); }
 .feed-stats strong { font-size: 0.95rem; font-weight: 800; }
 
+/* BOTÕES NÍTIDOS DE EDITAR E EXCLUIR */
+.btn-editar-treino {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-editar-treino:active {
+  background: #dbeafe;
+}
+
+.btn-excluir-treino {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-excluir-treino:active {
+  background: #fee2e2;
+}
+
 /* AÇÕES SOCIAIS */
 .feed-acoes {
   display: flex;
