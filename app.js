@@ -42,21 +42,44 @@ function iniciarSugestao(modalidade) {
 }
 
 // ==========================================
-// 2. ESCOLHA, CRONÔMETRO E FINALIZAÇÃO DO TREINO
+// 2. ESCOLHA, WAKE LOCK, AUTO-PAUSE E FINALIZAÇÃO
 // ==========================================
 let modalidadeSelecionada = "Musculação";
-let gruposSelecionados = ["peito"];
+let gruposSelecionados = [];
 let sessaoInterval = null;
 let sessaoSegundos = 0;
 let sessaoPausada = false;
+let autoPausado = false;
+let ultimoMovimentoMs = 0;
 let ultimoTreinoId = null;
+let wakeLockRef = null;
+
+async function ativarWakeLock() {
+  try {
+    if ("wakeLock" in navigator) {
+      wakeLockRef = await navigator.wakeLock.request("screen");
+    }
+  } catch (e) {
+    // Navegador sem suporte ou em economia de energia
+  }
+}
+
+function desativarWakeLock() {
+  try {
+    if (wakeLockRef) {
+      wakeLockRef.release();
+      wakeLockRef = null;
+    }
+  } catch (e) {}
+}
 
 function selecionarModalidade(mod, btnEl) {
   modalidadeSelecionada = mod;
   document.querySelectorAll(".card-modalidade").forEach(b => b.classList.remove("selecionada"));
   if (btnEl) btnEl.classList.add("selecionada");
+  // Esconde a escolha de músculos no início (agora é na hora de salvar)
   const boxMusc = document.getElementById("box-escolha-musculos");
-  if (boxMusc) boxMusc.style.display = mod === "Musculação" ? "block" : "none";
+  if (boxMusc) boxMusc.style.display = "none";
 }
 
 function toggleChipMusculo(chip) {
@@ -77,11 +100,6 @@ function formatarHMS(seg) {
 }
 
 function iniciarSessaoTreino() {
-  if (modalidadeSelecionada === "Musculação" && gruposSelecionados.length === 0) {
-    alert("Escolha pelo menos um grupo muscular.");
-    return;
-  }
-
   document.getElementById("treino-escolha").style.display = "none";
   document.getElementById("treino-resumo").style.display = "none";
   document.getElementById("treino-ativo").style.display = "block";
@@ -90,11 +108,30 @@ function iniciarSessaoTreino() {
   clearInterval(sessaoInterval);
   sessaoSegundos = 0;
   sessaoPausada = false;
+  autoPausado = false;
+  ultimoMovimentoMs = Date.now();
+  gruposSelecionados = [];
+
   document.getElementById("btn-pausar-treino").textContent = "⏸ Pausar";
   document.getElementById("ativo-cronometro").textContent = "00:00:00";
 
+  ativarWakeLock();
+
   sessaoInterval = setInterval(() => {
-    if (!sessaoPausada) {
+    const isCorridaOuCiclismo =
+      modalidadeSelecionada === "Corrida" || modalidadeSelecionada === "Ciclismo";
+
+    // Auto-pause após 15 segundos parado (somente Corrida e Ciclismo, quando não pausado manualmente)
+    if (isCorridaOuCiclismo && !sessaoPausada && coordsRota.length > 0) {
+      const paradoSeg = (Date.now() - ultimoMovimentoMs) / 1000;
+      const statusEl = document.getElementById("gps-status");
+      if (paradoSeg >= 15 && !autoPausado) {
+        autoPausado = true;
+        if (statusEl) statusEl.textContent = "⏸ Auto-pausa: parado há 15s (retoma ao se mover)";
+      }
+    }
+
+    if (!sessaoPausada && !autoPausado) {
       sessaoSegundos++;
       document.getElementById("ativo-cronometro").textContent = formatarHMS(sessaoSegundos);
       atualizarMetricasGPS();
@@ -107,7 +144,8 @@ function iniciarSessaoTreino() {
   document.getElementById("ativo-mapa-container").style.display = isMusc ? "none" : "block";
 
   if (isMusc) {
-    renderizarExerciciosSessao(gruposSelecionados);
+    // Mostra todos os grupos para consulta durante o treino
+    renderizarExerciciosSessao(["peito", "costas", "biceps", "triceps", "ombros", "pernas", "core"]);
   } else {
     setTimeout(() => {
       inicializarMapaGPS();
@@ -118,12 +156,17 @@ function iniciarSessaoTreino() {
 
 function pausarOuRetomarTreino() {
   sessaoPausada = !sessaoPausada;
+  if (!sessaoPausada) {
+    autoPausado = false;
+    ultimoMovimentoMs = Date.now();
+  }
   document.getElementById("btn-pausar-treino").textContent = sessaoPausada ? "▶ Retomar" : "⏸ Pausar";
 }
 
 function finalizarSessaoTreino() {
   clearInterval(sessaoInterval);
   pararGPS();
+  desativarWakeLock();
 
   const isMusc = modalidadeSelecionada === "Musculação";
   const amigoInput = document.getElementById("input-amigo-treino")?.value.trim();
@@ -138,7 +181,7 @@ function finalizarSessaoTreino() {
     modalidade: modalidadeSelecionada,
     distanciaKm: isMusc ? 0 : Number(distanciaKm.toFixed(2)),
     tempoSeg: sessaoSegundos,
-    grupos: isMusc ? [...gruposSelecionados] : [],
+    grupos: [],
     rota: isMusc ? [] : [...coordsRota],
     amigos,
     kudos: 0,
@@ -162,22 +205,58 @@ function finalizarSessaoTreino() {
   if (btnRelive) btnRelive.style.display = isMusc ? "none" : "inline-block";
 
   const boxResumoMapa = document.getElementById("resumo-mapa-muscular");
+  const seletorResumo = document.getElementById("resumo-seletor-musculos");
   if (isMusc) {
-    boxResumoMapa.style.display = "block";
+    if (boxResumoMapa) boxResumoMapa.style.display = "block";
+    if (seletorResumo) seletorResumo.style.display = "block";
+    document.querySelectorAll("#chips-resumo-musculos .chip-musculo").forEach(c => c.classList.remove("ativo"));
     document.querySelectorAll("#resumo-mapa-muscular svg .musculo").forEach(el => el.classList.remove("ativo"));
-    gruposSelecionados.forEach(g => {
-      document.querySelectorAll(`#resumo-mapa-muscular svg .musc-${g}`).forEach(el => el.classList.add("ativo"));
-    });
-    const nomes = { peito: "Peito", costas: "Costas", biceps: "Bíceps", triceps: "Tríceps", ombros: "Ombros", pernas: "Pernas", core: "Core" };
-    document.getElementById("resumo-legenda-musculos").textContent =
-      "Trabalhados: " + gruposSelecionados.map(g => nomes[g] || g).join(", ");
+    const legenda = document.getElementById("resumo-legenda-musculos");
+    if (legenda) legenda.textContent = "Selecione os músculos trabalhados abaixo e toque em Salvar.";
   } else {
-    boxResumoMapa.style.display = "none";
+    if (boxResumoMapa) boxResumoMapa.style.display = "none";
+    if (seletorResumo) seletorResumo.style.display = "none";
+  }
+}
+
+function toggleChipResumo(chip) {
+  const grupo = chip.getAttribute("data-grupo");
+  chip.classList.toggle("ativo");
+  if (chip.classList.contains("ativo")) {
+    if (!gruposSelecionados.includes(grupo)) gruposSelecionados.push(grupo);
+  } else {
+    gruposSelecionados = gruposSelecionados.filter(g => g !== grupo);
+  }
+  atualizarMapaResumoMuscular();
+}
+
+function atualizarMapaResumoMuscular() {
+  document.querySelectorAll("#resumo-mapa-muscular svg .musculo").forEach(el => el.classList.remove("ativo"));
+  gruposSelecionados.forEach(g => {
+    document.querySelectorAll(`#resumo-mapa-muscular svg .musc-${g}`).forEach(el => el.classList.add("ativo"));
+  });
+  const nomes = { peito: "Peito", costas: "Costas", biceps: "Bíceps", triceps: "Tríceps", ombros: "Ombros", pernas: "Pernas", core: "Core" };
+  const legenda = document.getElementById("resumo-legenda-musculos");
+  if (legenda) {
+    legenda.textContent = gruposSelecionados.length
+      ? "Trabalhados: " + gruposSelecionados.map(g => nomes[g] || g).join(", ")
+      : "Nenhum músculo selecionado ainda.";
+  }
+}
+
+function salvarMusculosDoResumo() {
+  if (!ultimoTreinoId) return;
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === ultimoTreinoId);
+  if (item) {
+    item.grupos = [...gruposSelecionados];
+    localStorage.setItem("historico_gps", JSON.stringify(hist));
+    alert("Músculos salvos no treino!");
   }
 }
 
 // ==========================================
-// 3. FEED INTERATIVO (KUDOS, COMENTÁRIOS, AMIGO, COMPARTILHAR, VÍDEO)
+// 3. FEED INTERATIVO (COM EXCLUIR)
 // ==========================================
 function obterHistoricoInicial() {
   let hist = JSON.parse(localStorage.getItem("historico_gps") || "[]");
@@ -217,6 +296,15 @@ function obterHistoricoInicial() {
   return hist;
 }
 
+function deletarTreino(id) {
+  if (!confirm("Tem certeza que deseja excluir este treino?")) return;
+  const hist = obterHistoricoInicial().filter(t => t.id !== id);
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+  atualizarPerfil();
+  atualizarMetaUI();
+}
+
 function renderizarFeed() {
   const feed = document.getElementById("feed-atividades");
   if (!feed) return;
@@ -229,7 +317,7 @@ function renderizarFeed() {
       : "";
     const titulo = isMusc ? "Treino de Musculação" : `Treino de ${t.modalidade}`;
     const labelStat1 = isMusc ? "Músculos" : "Distância";
-    const valorStat1 = isMusc ? `${(t.grupos?.length || 1)} grp` : `${t.distanciaKm} km`;
+    const valorStat1 = isMusc ? `${(t.grupos?.length || 0)} grp` : `${t.distanciaKm} km`;
     const classeCurtido = t.curtido ? "curtido" : "";
     const textoCurtido = t.curtido ? "Curtido" : "Kudos";
     const btnVideo = isMusc
@@ -242,12 +330,15 @@ function renderizarFeed() {
 
     return `
       <article class="card-feed">
-        <div class="feed-header">
-          <div class="avatar-mini">IF</div>
-          <div>
-            <div class="feed-nome">Igo Franco</div>
-            <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade} • Brasília, DF</div>
+        <div class="feed-header" style="justify-content: space-between; align-items: flex-start;">
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="avatar-mini">IF</div>
+            <div>
+              <div class="feed-nome">Igo Franco</div>
+              <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade} • Brasília, DF</div>
+            </div>
           </div>
+          <button class="btn-secundario-mini" style="color:#ef4444; border-color:#fecaca;" onclick="deletarTreino(${t.id})" title="Excluir treino">🗑️</button>
         </div>
         ${amigosHtml}
         <h3 class="feed-titulo">${titulo}</h3>
@@ -321,7 +412,7 @@ function compartilharRota(titulo, detalhe) {
 }
 
 // ==========================================
-// 4. DESAFIOS, ROTAS SALVAS E METAS (DIÁRIA / SEMANAL / MENSAL)
+// 4. DESAFIOS, ROTAS SALVAS E METAS
 // ==========================================
 const DESAFIOS_PADRAO = [
   { id: "d1", titulo: "Desafio do mês: 10 dias de atividade", desc: "Faça pelo menos 15 min de atividade por dia.", selo: "10x" },
@@ -422,7 +513,7 @@ function atualizarMetaUI() {
 }
 
 // ==========================================
-// 5. EXERCÍCIOS DE MUSCULAÇÃO COMPLETOS
+// 5. EXERCÍCIOS DE MUSCULAÇÃO
 // ==========================================
 const BANCO_EXERCICIOS = {
   peito: [
@@ -514,7 +605,7 @@ function cardExercicioHTML(ex, grupo, i) {
 }
 
 // ==========================================
-// 6. GPS E MAPAS (LEAFLET)
+// 6. GPS E MAPAS (LEAFLET + AUTO-RETOMAR)
 // ==========================================
 let mapa = null;
 let mapaExplorar = null;
@@ -589,7 +680,10 @@ function iniciarGPS() {
   }
   coordsRota = [];
   distanciaKm = 0;
+  ultimoMovimentoMs = Date.now();
+  autoPausado = false;
   if (polylineRota) polylineRota.setLatLngs([]);
+
   watchId = navigator.geolocation.watchPosition(
     pos => {
       const { latitude: lat, longitude: lng } = pos.coords;
@@ -599,9 +693,14 @@ function iniciarGPS() {
         if (t >= 0.003) {
           distanciaKm += t;
           coordsRota.push([lat, lng]);
+          ultimoMovimentoMs = Date.now();
+          if (autoPausado) {
+            autoPausado = false;
+          }
         }
       } else {
         coordsRota.push([lat, lng]);
+        ultimoMovimentoMs = Date.now();
       }
       if (mapa) {
         if (!marcadorPosicao) {
@@ -618,10 +717,12 @@ function iniciarGPS() {
         polylineRota.setLatLngs(coordsRota);
         mapa.setView([lat, lng], 16);
       }
-      if (status) status.textContent = `GPS ativo (${coordsRota.length} pts)`;
+      if (status && !autoPausado) {
+        status.textContent = `GPS ativo (${coordsRota.length} pts)`;
+      }
     },
     () => {
-      if (status) status.textContent = "Ative a permissão de localização no navegador.";
+      if (status) status.textContent = "Sinal de GPS temporariamente fraco — aguardando...";
     },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
   );
@@ -631,6 +732,8 @@ function simularTreino() {
   pararGPS();
   coordsRota = [[-15.838, -48.027]];
   distanciaKm = 0;
+  ultimoMovimentoMs = Date.now();
+  autoPausado = false;
   const status = document.getElementById("gps-status");
   if (status) status.textContent = "Simulando percurso...";
   simInterval = setInterval(() => {
@@ -640,6 +743,8 @@ function simularTreino() {
     const nLng = ant[1] + 0.00035;
     distanciaKm += calcularDistanciaKm(ant[0], ant[1], nLat, nLng);
     coordsRota.push([nLat, nLng]);
+    ultimoMovimentoMs = Date.now();
+    if (autoPausado) autoPausado = false;
     if (polylineRota && mapa) {
       polylineRota.setLatLngs(coordsRota);
       mapa.setView([nLat, nLng], 15);
@@ -662,7 +767,7 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
 }
 
 // ==========================================
-// 7. PERFIL E REGISTRO SEMANAL
+// 7. PERFIL E REGISTRO SEMANAL (COM EXCLUIR)
 // ==========================================
 function atualizarPerfil() {
   const hist = obterHistoricoInicial();
@@ -690,16 +795,19 @@ function atualizarPerfil() {
   const lista = document.getElementById("lista-historico");
   if (lista) {
     lista.innerHTML = hist.map(t => `
-      <div class="ultimo-treino">
+      <div class="ultimo-treino" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <span>${t.data} • <strong>${t.modalidade}</strong> ${t.amigos?.length ? `(+${t.amigos.join(", ")})` : ""}</span>
-        <strong>${formatarHMS(t.tempoSeg || 0)}</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong>${formatarHMS(t.tempoSeg || 0)}</strong>
+          <button class="btn-secundario-mini" style="color:#ef4444; border-color:#fecaca;" onclick="deletarTreino(${t.id})">🗑️</button>
+        </div>
       </div>
     `).join("");
   }
 }
 
 // ==========================================
-// 8. VÍDEO DO TRAJETO ESTILO RELIVE (SATÉLITE REAL + MEDIARECORDER)
+// 8. VÍDEO DO TRAJETO ESTILO RELIVE
 // ==========================================
 let reliveTreinoAtual = null;
 let reliveBgCanvas = null;
