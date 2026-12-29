@@ -49,6 +49,7 @@ let gruposSelecionados = ["peito"];
 let sessaoInterval = null;
 let sessaoSegundos = 0;
 let sessaoPausada = false;
+let ultimoTreinoId = null;
 
 function selecionarModalidade(mod, btnEl) {
   modalidadeSelecionada = mod;
@@ -127,23 +128,27 @@ function finalizarSessaoTreino() {
   const isMusc = modalidadeSelecionada === "Musculação";
   const amigoInput = document.getElementById("input-amigo-treino")?.value.trim();
   const amigos = amigoInput ? [amigoInput] : [];
+  ultimoTreinoId = Date.now();
 
   const historico = obterHistoricoInicial();
   historico.unshift({
-    id: Date.now(),
+    id: ultimoTreinoId,
     data: new Date().toLocaleDateString("pt-BR"),
     hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
     modalidade: modalidadeSelecionada,
     distanciaKm: isMusc ? 0 : Number(distanciaKm.toFixed(2)),
     tempoSeg: sessaoSegundos,
     grupos: isMusc ? [...gruposSelecionados] : [],
+    rota: isMusc ? [] : [...coordsRota],
     amigos,
     kudos: 0,
     curtido: false,
     comentarios: []
   });
   localStorage.setItem("historico_gps", JSON.stringify(historico));
-  if (document.getElementById("input-amigo-treino")) document.getElementById("input-amigo-treino").value = "";
+  if (document.getElementById("input-amigo-treino")) {
+    document.getElementById("input-amigo-treino").value = "";
+  }
 
   document.getElementById("treino-ativo").style.display = "none";
   document.getElementById("treino-resumo").style.display = "block";
@@ -152,6 +157,9 @@ function finalizarSessaoTreino() {
     ? `Duração: ${formatarHMS(sessaoSegundos)}`
     : `Duração: ${formatarHMS(sessaoSegundos)} • Distância: ${modalidadeSelecionada === "Natação" ? Math.round(distanciaKm * 1000) + " m" : distanciaKm.toFixed(2) + " km"}`;
   document.getElementById("resumo-amigos").textContent = amigos.length ? `👥 Marcado com: ${amigos.join(", ")}` : "";
+
+  const btnRelive = document.getElementById("btn-resumo-relive");
+  if (btnRelive) btnRelive.style.display = isMusc ? "none" : "inline-block";
 
   const boxResumoMapa = document.getElementById("resumo-mapa-muscular");
   if (isMusc) {
@@ -169,14 +177,40 @@ function finalizarSessaoTreino() {
 }
 
 // ==========================================
-// 3. FEED INTERATIVO (KUDOS, COMENTÁRIOS, MARCAR AMIGO, COMPARTILHAR)
+// 3. FEED INTERATIVO (KUDOS, COMENTÁRIOS, AMIGO, COMPARTILHAR, VÍDEO)
 // ==========================================
 function obterHistoricoInicial() {
   let hist = JSON.parse(localStorage.getItem("historico_gps") || "[]");
   if (hist.length === 0) {
     hist = [
-      { id: 101, data: "Hoje", hora: "07:46", modalidade: "Ciclismo", distanciaKm: 21.5, tempoSeg: 3420, grupos: [], amigos: ["Alexandre Sena"], kudos: 4, curtido: false, comentarios: [{ autor: "Alexandre Sena", texto: "Pedal forte demais hoje!" }] },
-      { id: 102, data: "Ontem", hora: "18:15", modalidade: "Corrida", distanciaKm: 8.2, tempoSeg: 3120, grupos: [], amigos: [], kudos: 2, curtido: false, comentarios: [] }
+      {
+        id: 101,
+        data: "Hoje",
+        hora: "07:46",
+        modalidade: "Ciclismo",
+        distanciaKm: 21.5,
+        tempoSeg: 3420,
+        grupos: [],
+        rota: [],
+        amigos: ["Alexandre Sena"],
+        kudos: 4,
+        curtido: false,
+        comentarios: [{ autor: "Alexandre Sena", texto: "Pedal forte demais hoje!" }]
+      },
+      {
+        id: 102,
+        data: "Ontem",
+        hora: "18:15",
+        modalidade: "Corrida",
+        distanciaKm: 8.2,
+        tempoSeg: 3120,
+        grupos: [],
+        rota: [],
+        amigos: [],
+        kudos: 2,
+        curtido: false,
+        comentarios: []
+      }
     ];
     localStorage.setItem("historico_gps", JSON.stringify(hist));
   }
@@ -188,36 +222,56 @@ function renderizarFeed() {
   if (!feed) return;
   const hist = obterHistoricoInicial();
 
-  feed.innerHTML = hist.map(t => `
-    <article class="card-feed">
-      <div class="feed-header">
-        <div class="avatar-mini">IF</div>
-        <div>
-          <div class="feed-nome">Igo Franco</div>
-          <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade} • Brasília, DF</div>
+  feed.innerHTML = hist.map(t => {
+    const isMusc = t.modalidade === "Musculação";
+    const amigosHtml = (t.amigos && t.amigos.length)
+      ? `<div class="feed-amigos">👥 Treinou com ${t.amigos.join(", ")}</div>`
+      : "";
+    const titulo = isMusc ? "Treino de Musculação" : `Treino de ${t.modalidade}`;
+    const labelStat1 = isMusc ? "Músculos" : "Distância";
+    const valorStat1 = isMusc ? `${(t.grupos?.length || 1)} grp` : `${t.distanciaKm} km`;
+    const classeCurtido = t.curtido ? "curtido" : "";
+    const textoCurtido = t.curtido ? "Curtido" : "Kudos";
+    const btnVideo = isMusc
+      ? ""
+      : `<button class="btn-acao-social" onclick="abrirModalRelive(${t.id})">🎬 Vídeo</button>`;
+    const detalheShare = t.distanciaKm ? `${t.distanciaKm} km` : formatarHMS(t.tempoSeg || 0);
+    const comentariosHtml = (t.comentarios || [])
+      .map(c => `<div class="comentario-item"><strong>${c.autor}:</strong> ${c.texto}</div>`)
+      .join("");
+
+    return `
+      <article class="card-feed">
+        <div class="feed-header">
+          <div class="avatar-mini">IF</div>
+          <div>
+            <div class="feed-nome">Igo Franco</div>
+            <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade} • Brasília, DF</div>
+          </div>
         </div>
-      </div>
-      ${t.amigos && t.amigos.length ? `<div class="feed-amigos">👥 Treinou com ${t.amigos.join(", ")}</div>` : ""}
-      <h3 class="feed-titulo">${t.modalidade === "Musculação" ? "Treino de Musculação" : `Treino de ${t.modalidade}`}</h3>
-      <div class="feed-stats">
-        <div><small>${t.modalidade === "Musculação" ? "Músculos" : "Distância"}</small><strong>${t.modalidade === "Musculação" ? (t.grupos?.length || 1) + " grp" : t.distanciaKm + " km"}</strong></div>
-        <div><small>Tempo</small><strong>${formatarHMS(t.tempoSeg || 0)}</strong></div>
-        <div><small>Kudos</small><strong>👍 ${t.kudos || 0}</strong></div>
-      </div>
-      <div class="feed-acoes">
-        <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})">👍 ${t.curtido ? "Curtido" : "Kudos"}</button>
-        <button class="btn-acao-social" onclick="marcarAmigoNoTreino(${t.id})">➕ Amigo</button>
-        <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade}', '${t.distanciaKm ? t.distanciaKm + " km" : formatarHMS(t.tempoSeg || 0)}')">🔗 Compart.</button>
-      </div>
-      <div class="comentarios-box">
-        ${(t.comentarios || []).map(c => `<div class="comentario-item"><strong>${c.autor}:</strong> ${c.texto}</div>`).join("")}
-        <div class="comentario-form">
-          <input type="text" id="com-${t.id}" class="input-clean" style="flex:1; padding:5px 8px; font-size:0.78rem;" placeholder="Comentar treino...">
-          <button class="btn-mini-laranja" style="padding:4px 10px;" onclick="enviarComentario(${t.id})">Enviar</button>
+        ${amigosHtml}
+        <h3 class="feed-titulo">${titulo}</h3>
+        <div class="feed-stats">
+          <div><small>${labelStat1}</small><strong>${valorStat1}</strong></div>
+          <div><small>Tempo</small><strong>${formatarHMS(t.tempoSeg || 0)}</strong></div>
+          <div><small>Kudos</small><strong>👍 ${t.kudos || 0}</strong></div>
         </div>
-      </div>
-    </article>
-  `).join("");
+        <div class="feed-acoes">
+          <button class="btn-acao-social ${classeCurtido}" onclick="darKudos(${t.id})">👍 ${textoCurtido}</button>
+          <button class="btn-acao-social" onclick="marcarAmigoNoTreino(${t.id})">➕ Amigo</button>
+          ${btnVideo}
+          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade}', '${detalheShare}')">🔗 Enviar</button>
+        </div>
+        <div class="comentarios-box">
+          ${comentariosHtml}
+          <div class="comentario-form">
+            <input type="text" id="com-${t.id}" class="input-clean" style="flex:1; padding:5px 8px; font-size:0.78rem;" placeholder="Comentar treino...">
+            <button class="btn-mini-laranja" style="padding:4px 10px;" onclick="enviarComentario(${t.id})">Enviar</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 function darKudos(id) {
@@ -243,7 +297,7 @@ function enviarComentario(id) {
 }
 
 function marcarAmigoNoTreino(id) {
-  const nome = prompt("Digite o nome do amigo que treinou com você (ele ficará marcado neste treino):");
+  const nome = prompt("Digite o nome do amigo que treinou com você:");
   if (!nome || !nome.trim()) return;
   const hist = obterHistoricoInicial();
   const item = hist.find(t => t.id === id);
@@ -260,7 +314,7 @@ function compartilharRota(titulo, detalhe) {
     navigator.share({ title: "Sport Pro Fit", text: texto }).catch(() => {});
   } else if (navigator.clipboard) {
     navigator.clipboard.writeText(texto);
-    alert("Link/resumo copiado! Cole no WhatsApp para compartilhar.");
+    alert("Resumo copiado! Cole no WhatsApp para compartilhar.");
   } else {
     alert(texto);
   }
@@ -312,7 +366,10 @@ function renderizarRotasSalvas() {
     ? hist.map(t => `
         <div class="item-grupo">
           <div><strong>${t.modalidade} (${t.data})</strong><small>${t.distanciaKm} km • ${formatarHMS(t.tempoSeg || 0)}</small></div>
-          <button class="btn-secundario-mini" onclick="compartilharRota('${t.modalidade}', '${t.distanciaKm} km')">Enviar</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secundario-mini" onclick="abrirModalRelive(${t.id})">🎬</button>
+            <button class="btn-secundario-mini" onclick="compartilharRota('${t.modalidade}', '${t.distanciaKm} km')">Enviar</button>
+          </div>
         </div>
       `).join("")
     : `<p class="texto-cinza">Nenhuma rota gravada ainda.</p>`;
@@ -347,11 +404,7 @@ function atualizarMetaUI() {
   const kmHoje = hist
     .filter(t => t.data === hojeStr || t.data === "Hoje")
     .reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
-
-  const kmSemana = hist
-    .slice(0, 7)
-    .reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
-
+  const kmSemana = hist.slice(0, 7).reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
   const kmMes = hist.reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
 
   const preencherBarra = (tipo, atual, alvo) => {
@@ -369,40 +422,54 @@ function atualizarMetaUI() {
 }
 
 // ==========================================
-// 5. EXERCÍCIOS DE MUSCULAÇÃO
+// 5. EXERCÍCIOS DE MUSCULAÇÃO COMPLETOS
 // ==========================================
 const BANCO_EXERCICIOS = {
   peito: [
-    { nome: "Supino Reto com Barra", series: "4 x 8-10", dica: "Escápulas retraídas." },
+    { nome: "Supino Reto com Barra", series: "4 x 8-10", dica: "Escápulas retraídas e desça até a linha do peito." },
     { nome: "Supino Inclinado com Halteres", series: "3 x 10-12", dica: "Foco no peitoral superior." },
-    { nome: "Crucifixo na Polia", series: "3 x 12-15", dica: "Leve flexão nos cotovelos." },
-    { nome: "Voador / Peck Deck", series: "3 x 12-15", dica: "Segure 1s no pico." }
+    { nome: "Crucifixo na Polia (Crossover)", series: "3 x 12-15", dica: "Leve flexão nos cotovelos." },
+    { nome: "Supino Reto com Halteres", series: "3 x 10-12", dica: "Maior amplitude que a barra." },
+    { nome: "Supino Declinado", series: "3 x 10-12", dica: "Foco na porção inferior." },
+    { nome: "Voador / Peck Deck", series: "3 x 12-15", dica: "Segure 1s no pico." },
+    { nome: "Flexão de Braços", series: "3 x até a falha", dica: "Corpo alinhado e cotovelos a 45°." }
   ],
   biceps: [
-    { nome: "Rosca Direta", series: "4 x 8-12", dica: "Sem balançar o tronco." },
+    { nome: "Rosca Direta (Barra Reta ou W)", series: "4 x 8-12", dica: "Sem balançar o tronco." },
     { nome: "Rosca Alternada", series: "3 x 10-12", dica: "Gire o punho na subida." },
-    { nome: "Rosca Martelo", series: "3 x 12", dica: "Foco em braquial." }
+    { nome: "Rosca Martelo", series: "3 x 12", dica: "Foco em braquial e antebraço." },
+    { nome: "Rosca Scott", series: "3 x 10-12", dica: "Isola bem o bíceps." },
+    { nome: "Rosca Concentrada", series: "3 x 10-12", dica: "Cotovelo apoiado na coxa." }
   ],
   triceps: [
     { nome: "Tríceps Pulley (Corda)", series: "4 x 10-12", dica: "Abra a corda no final." },
-    { nome: "Tríceps Testa", series: "3 x 10-12", dica: "Cotovelos fixos." }
+    { nome: "Tríceps Testa", series: "3 x 10-12", dica: "Cotovelos fixos para cima." },
+    { nome: "Mergulho no Banco", series: "3 x 10-12", dica: "Desça com controle." },
+    { nome: "Tríceps Francês", series: "3 x 10-12", dica: "Ótimo alongamento da cabeça longa." }
   ],
   ombros: [
     { nome: "Desenvolvimento com Halteres", series: "4 x 8-12", dica: "Controle a descida." },
-    { nome: "Elevação Lateral", series: "4 x 12-15", dica: "Até a linha dos ombros." }
+    { nome: "Elevação Lateral", series: "4 x 12-15", dica: "Até a linha dos ombros." },
+    { nome: "Crucifixo Inverso", series: "3 x 12-15", dica: "Foco no posterior de ombro." },
+    { nome: "Elevação Frontal", series: "3 x 12", dica: "Sem impulso da lombar." }
   ],
   costas: [
     { nome: "Puxada Frontal", series: "4 x 8-12", dica: "Postura ereta." },
-    { nome: "Remada Curvada", series: "4 x 8-10", dica: "Aproxime as escápulas." }
+    { nome: "Remada Curvada", series: "4 x 8-10", dica: "Aproxime as escápulas." },
+    { nome: "Remada Unilateral (Serrote)", series: "3 x 10-12", dica: "Puxe o halter até o quadril." },
+    { nome: "Barra Fixa", series: "4 x até a falha", dica: "Ótimo para largura das costas." }
   ],
   pernas: [
     { nome: "Agachamento Livre", series: "4 x 8-10", dica: "Core firme." },
     { nome: "Leg Press 45°", series: "4 x 10-12", dica: "Não trave os joelhos." },
-    { nome: "Cadeira Extensora", series: "3 x 12-15", dica: "Segure 1s no topo." }
+    { nome: "Cadeira Extensora", series: "3 x 12-15", dica: "Segure 1s no topo." },
+    { nome: "Mesa Flexora", series: "4 x 10-12", dica: "Quadril apoiado no banco." },
+    { nome: "Panturrilha em Pé", series: "4 x 15-20", dica: "Amplitude máxima." }
   ],
   core: [
     { nome: "Prancha Isométrica", series: "3 x 45-60s", dica: "Corpo alinhado." },
-    { nome: "Abdominal Infra", series: "3 x 12-15", dica: "Desça com controle." }
+    { nome: "Abdominal Infra", series: "3 x 12-15", dica: "Desça com controle." },
+    { nome: "Abdominal Supra na Polia", series: "3 x 12-15", dica: "Enrole o tronco na descida." }
   ]
 };
 
@@ -413,15 +480,15 @@ function renderizarExerciciosSessao(grupos) {
   grupos.forEach(grupo => {
     const lista = BANCO_EXERCICIOS[grupo] || [];
     const nomeGrupo = grupo.charAt(0).toUpperCase() + grupo.slice(1);
-    const principais = lista.slice(0, 2);
-    const extras = lista.slice(2);
+    const principais = lista.slice(0, 3);
+    const extras = lista.slice(3);
     html += `<h4 style="margin:8px 0 6px; color:var(--cor-laranja);">${nomeGrupo}</h4>`;
     html += principais.map((ex, i) => cardExercicioHTML(ex, grupo, i)).join("");
     if (extras.length > 0) {
       html += `
         <details class="exercicios-extras">
           <summary><span>Ver mais ${extras.length} de ${nomeGrupo}</span><span class="seta-expandir">▼</span></summary>
-          ${extras.map((ex, idx) => cardExercicioHTML(ex, grupo, idx + 2)).join("")}
+          ${extras.map((ex, idx) => cardExercicioHTML(ex, grupo, idx + 3)).join("")}
         </details>
       `;
     }
@@ -449,16 +516,32 @@ function cardExercicioHTML(ex, grupo, i) {
 // ==========================================
 // 6. GPS E MAPAS (LEAFLET)
 // ==========================================
-let mapa = null, mapaExplorar = null, polylineRota = null, marcadorPosicao = null;
-let coordsRota = [], watchId = null, simInterval = null, distanciaKm = 0;
+let mapa = null;
+let mapaExplorar = null;
+let polylineRota = null;
+let marcadorPosicao = null;
+let coordsRota = [];
+let watchId = null;
+let simInterval = null;
+let distanciaKm = 0;
 
 function inicializarMapaExplorar() {
   const div = document.getElementById("mapa-explorar");
-  if (!div || typeof L === "undefined") return;
+  if (!div) return;
+  if (typeof L === "undefined") {
+    div.innerHTML = "<p style='padding:16px; color:#6b7280; font-size:0.85rem;'>Mapa indisponível: verifique a conexão com a internet.</p>";
+    return;
+  }
   if (!mapaExplorar) {
     mapaExplorar = L.map("mapa-explorar").setView([-15.838, -48.027], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapaExplorar);
-  } else { mapaExplorar.invalidateSize(); }
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap",
+      maxZoom: 19
+    }).addTo(mapaExplorar);
+  }
+  setTimeout(() => {
+    mapaExplorar.invalidateSize();
+  }, 200);
 }
 
 function inicializarMapaGPS() {
@@ -468,7 +551,9 @@ function inicializarMapaGPS() {
     mapa = L.map("mapa-gps").setView([-15.838, -48.027], 14);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapa);
     polylineRota = L.polyline([], { color: "#fc4c02", weight: 5 }).addTo(mapa);
-  } else { mapa.invalidateSize(); }
+  } else {
+    mapa.invalidateSize();
+  }
 }
 
 function atualizarMetricasGPS() {
@@ -476,6 +561,7 @@ function atualizarMetricasGPS() {
   const elPace = document.getElementById("gps-pace");
   const elLabel = document.getElementById("label-ritmo");
   if (!elDist || !elPace) return;
+
   if (modalidadeSelecionada === "Natação") {
     const m = Math.round(distanciaKm * 1000);
     elDist.textContent = `${m} m`;
@@ -497,8 +583,12 @@ function atualizarMetricasGPS() {
 
 function iniciarGPS() {
   const status = document.getElementById("gps-status");
-  if (!navigator.geolocation) { if (status) status.textContent = "GPS não suportado."; return; }
-  coordsRota = []; distanciaKm = 0;
+  if (!navigator.geolocation) {
+    if (status) status.textContent = "GPS não suportado.";
+    return;
+  }
+  coordsRota = [];
+  distanciaKm = 0;
   if (polylineRota) polylineRota.setLatLngs([]);
   watchId = navigator.geolocation.watchPosition(
     pos => {
@@ -506,17 +596,33 @@ function iniciarGPS() {
       if (coordsRota.length > 0) {
         const ant = coordsRota[coordsRota.length - 1];
         const t = calcularDistanciaKm(ant[0], ant[1], lat, lng);
-        if (t >= 0.003) { distanciaKm += t; coordsRota.push([lat, lng]); }
-      } else { coordsRota.push([lat, lng]); }
+        if (t >= 0.003) {
+          distanciaKm += t;
+          coordsRota.push([lat, lng]);
+        }
+      } else {
+        coordsRota.push([lat, lng]);
+      }
       if (mapa) {
-        if (!marcadorPosicao) marcadorPosicao = L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#fc4c02", fillOpacity: 1 }).addTo(mapa);
-        else marcadorPosicao.setLatLng([lat, lng]);
+        if (!marcadorPosicao) {
+          marcadorPosicao = L.circleMarker([lat, lng], {
+            radius: 7,
+            color: "#fff",
+            weight: 2,
+            fillColor: "#fc4c02",
+            fillOpacity: 1
+          }).addTo(mapa);
+        } else {
+          marcadorPosicao.setLatLng([lat, lng]);
+        }
         polylineRota.setLatLngs(coordsRota);
         mapa.setView([lat, lng], 16);
       }
       if (status) status.textContent = `GPS ativo (${coordsRota.length} pts)`;
     },
-    () => { if (status) status.textContent = "Ative a permissão de localização no navegador."; },
+    () => {
+      if (status) status.textContent = "Ative a permissão de localização no navegador.";
+    },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
   );
 }
@@ -530,20 +636,27 @@ function simularTreino() {
   simInterval = setInterval(() => {
     if (sessaoPausada) return;
     const ant = coordsRota[coordsRota.length - 1];
-    const nLat = ant[0] + 0.00045, nLng = ant[1] + 0.00035;
+    const nLat = ant[0] + 0.00045;
+    const nLng = ant[1] + 0.00035;
     distanciaKm += calcularDistanciaKm(ant[0], ant[1], nLat, nLng);
     coordsRota.push([nLat, nLng]);
-    if (polylineRota && mapa) { polylineRota.setLatLngs(coordsRota); mapa.setView([nLat, nLng], 15); }
+    if (polylineRota && mapa) {
+      polylineRota.setLatLngs(coordsRota);
+      mapa.setView([nLat, nLng], 15);
+    }
   }, 1000);
 }
 
 function pararGPS() {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  watchId = null; clearInterval(simInterval);
+  watchId = null;
+  clearInterval(simInterval);
 }
 
 function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
-  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
@@ -555,7 +668,9 @@ function atualizarPerfil() {
   const hist = obterHistoricoInicial();
   const totalKm = hist.reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
   const elStats = document.getElementById("perfil-stats-resumo");
-  if (elStats) elStats.innerHTML = `<div><strong>${hist.length}</strong><small>Treinos</small></div><div><strong>${totalKm.toFixed(1)} km</strong><small>Distância</small></div>`;
+  if (elStats) {
+    elStats.innerHTML = `<div><strong>${hist.length}</strong><small>Treinos</small></div><div><strong>${totalKm.toFixed(1)} km</strong><small>Distância</small></div>`;
+  }
 
   const dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const reg = document.getElementById("registro-semanal");
@@ -583,6 +698,293 @@ function atualizarPerfil() {
   }
 }
 
+// ==========================================
+// 8. VÍDEO DO TRAJETO ESTILO RELIVE (SATÉLITE REAL + MEDIARECORDER)
+// ==========================================
+let reliveTreinoAtual = null;
+let reliveBgCanvas = null;
+let reliveProjecao = null;
+
+function abrirModalRelive(idTreino) {
+  const hist = obterHistoricoInicial();
+  const treino = hist.find(t => t.id === idTreino) || hist[0];
+  if (!treino) {
+    alert("Nenhum treino encontrado para gerar vídeo.");
+    return;
+  }
+  reliveTreinoAtual = treino;
+  reliveBgCanvas = null;
+  document.getElementById("modal-relive").style.display = "flex";
+  document.getElementById("btn-baixar-relive").style.display = "none";
+  document.getElementById("relive-status").textContent = "Carregando imagem de satélite...";
+
+  prepararFundoSatelite(treino)
+    .then(() => {
+      document.getElementById("relive-status").textContent = "Satélite carregado! Clique em 'Gerar Vídeo HD'.";
+      desenharFrameRelive(1, treino);
+    })
+    .catch(() => {
+      document.getElementById("relive-status").textContent = "Sem sinal de satélite (usando mapa escuro). Clique em 'Gerar Vídeo HD'.";
+      desenharFrameRelive(1, treino);
+    });
+}
+
+function fecharModalRelive() {
+  document.getElementById("modal-relive").style.display = "none";
+}
+
+function obterPontosParaRelive(treino) {
+  if (treino.rota && treino.rota.length >= 2) return treino.rota;
+  return [
+    [-15.8380, -48.0270],
+    [-15.8365, -48.0252],
+    [-15.8342, -48.0245],
+    [-15.8320, -48.0268],
+    [-15.8305, -48.0295],
+    [-15.8328, -48.0318],
+    [-15.8358, -48.0308],
+    [-15.8378, -48.0285]
+  ];
+}
+
+function latLngParaPixelMundo(lat, lng, zoom) {
+  const escala = 256 * Math.pow(2, zoom);
+  const x = ((lng + 180) / 360) * escala;
+  const sinLat = Math.sin((lat * Math.PI) / 180);
+  const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * escala;
+  return { x, y };
+}
+
+function carregarImagemTile(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function prepararFundoSatelite(treino) {
+  const canvas = document.getElementById("canvas-relive");
+  if (!canvas) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  const pts = obterPontosParaRelive(treino);
+
+  const lats = pts.map(p => p[0]);
+  const lngs = pts.map(p => p[1]);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs);
+  const maxLng = Math.max(...lngs);
+  const centroLat = (minLat + maxLat) / 2;
+  const centroLng = (minLng + maxLng) / 2;
+
+  let zoom = 16;
+  while (zoom > 11) {
+    const p1 = latLngParaPixelMundo(maxLat, minLng, zoom);
+    const p2 = latLngParaPixelMundo(minLat, maxLng, zoom);
+    if (Math.abs(p2.x - p1.x) < W * 0.72 && Math.abs(p2.y - p1.y) < H * 0.48) break;
+    zoom--;
+  }
+
+  const centroPx = latLngParaPixelMundo(centroLat, centroLng, zoom);
+  const origemX = centroPx.x - W / 2;
+  const origemY = centroPx.y - H / 2;
+  const tileMinX = Math.floor(origemX / 256);
+  const tileMaxX = Math.floor((origemX + W) / 256);
+  const tileMinY = Math.floor(origemY / 256);
+  const tileMaxY = Math.floor((origemY + H) / 256);
+
+  const off = document.createElement("canvas");
+  off.width = W;
+  off.height = H;
+  const octx = off.getContext("2d");
+  octx.fillStyle = "#0f172a";
+  octx.fillRect(0, 0, W, H);
+
+  const promessas = [];
+  for (let tx = tileMinX; tx <= tileMaxX; tx++) {
+    for (let ty = tileMinY; ty <= tileMaxY; ty++) {
+      const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${tx}`;
+      promessas.push(
+        carregarImagemTile(url)
+          .then(img => {
+            octx.drawImage(img, tx * 256 - origemX, ty * 256 - origemY, 256, 256);
+          })
+          .catch(() => {})
+      );
+    }
+  }
+  await Promise.all(promessas);
+
+  const gradTopo = octx.createLinearGradient(0, 0, 0, 260);
+  gradTopo.addColorStop(0, "rgba(15,23,42,0.88)");
+  gradTopo.addColorStop(1, "rgba(15,23,42,0)");
+  octx.fillStyle = gradTopo;
+  octx.fillRect(0, 0, W, 260);
+
+  const gradBase = octx.createLinearGradient(0, H - 300, 0, H);
+  gradBase.addColorStop(0, "rgba(15,23,42,0)");
+  gradBase.addColorStop(1, "rgba(15,23,42,0.92)");
+  octx.fillStyle = gradBase;
+  octx.fillRect(0, H - 300, W, 300);
+
+  reliveBgCanvas = off;
+  reliveProjecao = { zoom, origemX, origemY };
+}
+
+function desenharFrameRelive(progresso, treino) {
+  const canvas = document.getElementById("canvas-relive");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const pts = obterPontosParaRelive(treino);
+
+  let mapear;
+  if (reliveBgCanvas && reliveProjecao) {
+    ctx.drawImage(reliveBgCanvas, 0, 0);
+    mapear = ([lat, lng]) => {
+      const p = latLngParaPixelMundo(lat, lng, reliveProjecao.zoom);
+      return { x: p.x - reliveProjecao.origemX, y: p.y - reliveProjecao.origemY };
+    };
+  } else {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#0f172a");
+    grad.addColorStop(1, "#1e293b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const lats = pts.map(p => p[0]);
+    const lngs = pts.map(p => p[1]);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+    const rangeLat = (maxLat - minLat) || 0.001;
+    const rangeLng = (maxLng - minLng) || 0.001;
+    mapear = ([lat, lng]) => ({
+      x: 110 + ((lng - minLng) / rangeLng) * (W - 220),
+      y: H - 360 - ((lat - minLat) / rangeLat) * (H - 620)
+    });
+  }
+
+  const telaPts = pts.map(mapear);
+  ctx.strokeStyle = "rgba(0,0,0,0.45)";
+  ctx.lineWidth = 16;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  telaPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+  ctx.stroke();
+
+  const totalSegs = telaPts.length - 1;
+  const posExata = progresso * totalSegs;
+  const idxAtual = Math.floor(posExata);
+  const frac = posExata - idxAtual;
+
+  ctx.strokeStyle = "#fc4c02";
+  ctx.lineWidth = 12;
+  ctx.shadowColor = "#fc4c02";
+  ctx.shadowBlur = 16;
+  ctx.beginPath();
+  for (let i = 0; i <= idxAtual && i < telaPts.length; i++) {
+    if (i === 0) ctx.moveTo(telaPts[i].x, telaPts[i].y);
+    else ctx.lineTo(telaPts[i].x, telaPts[i].y);
+  }
+  let ponta = telaPts[Math.min(idxAtual, totalSegs)];
+  if (idxAtual < totalSegs) {
+    ponta = {
+      x: telaPts[idxAtual].x + (telaPts[idxAtual + 1].x - telaPts[idxAtual].x) * frac,
+      y: telaPts[idxAtual].y + (telaPts[idxAtual + 1].y - telaPts[idxAtual].y) * frac
+    };
+    ctx.lineTo(ponta.x, ponta.y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(ponta.x, ponta.y, 15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fc4c02";
+  ctx.beginPath();
+  ctx.arc(ponta.x, ponta.y, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fc4c02";
+  ctx.font = "bold 28px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SPORT PRO FIT", W / 2, 85);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 46px sans-serif";
+  ctx.fillText(treino.modalidade, W / 2, 145);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "24px sans-serif";
+  ctx.fillText(`${treino.data} • Brasília, DF`, W / 2, 188);
+
+  const distAtual = ((treino.distanciaKm || 0) * progresso).toFixed(2);
+  const tempoAtual = Math.round((treino.tempoSeg || 0) * progresso);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.80)";
+  ctx.fillRect(50, H - 240, W - 100, 165);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "24px sans-serif";
+  ctx.fillText("DISTÂNCIA", W * 0.3, H - 182);
+  ctx.fillText("TEMPO", W * 0.7, H - 182);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 46px sans-serif";
+  ctx.fillText(`${distAtual} km`, W * 0.3, H - 122);
+  ctx.fillText(formatarHMS(tempoAtual), W * 0.7, H - 122);
+}
+
+function gerarVideoRelive() {
+  if (!reliveTreinoAtual) return;
+  const canvas = document.getElementById("canvas-relive");
+  const status = document.getElementById("relive-status");
+  const btnBaixar = document.getElementById("btn-baixar-relive");
+  const btnGerar = document.getElementById("btn-gerar-relive");
+
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const chunks = [];
+
+  recorder.ondataavailable = e => {
+    if (e.data.size > 0) chunks.push(e.data);
+  };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    btnBaixar.href = url;
+    btnBaixar.style.display = "flex";
+    btnGerar.disabled = false;
+    status.textContent = "Vídeo em satélite pronto! Clique em 'Baixar' para salvar.";
+  };
+
+  btnGerar.disabled = true;
+  btnBaixar.style.display = "none";
+  status.textContent = "Gravando animação HD sobre satélite (5s)...";
+  recorder.start();
+
+  const duracaoMs = 5000;
+  const inicio = performance.now();
+  function animar(agora) {
+    const progresso = Math.min(1, (agora - inicio) / duracaoMs);
+    desenharFrameRelive(progresso, reliveTreinoAtual);
+    if (progresso < 1) requestAnimationFrame(animar);
+    else recorder.stop();
+  }
+  requestAnimationFrame(animar);
+}
+
+// ==========================================
+// 9. INICIALIZAÇÃO
+// ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   renderizarFeed();
 });

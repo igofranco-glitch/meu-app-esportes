@@ -130,7 +130,8 @@ body {
   border-top: 1px solid var(--cor-borda);
   padding-top: 8px;
   margin-top: 6px;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 .btn-acao-social {
   flex: 1;
@@ -138,10 +139,11 @@ body {
   border: 1px solid var(--cor-borda);
   border-radius: 8px;
   padding: 6px 4px;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: var(--cor-texto);
   cursor: pointer;
+  white-space: nowrap;
 }
 .btn-acao-social.curtido {
   background: var(--cor-laranja-claro);
@@ -269,3 +271,23 @@ svg .musculo.ativo { fill: var(--cor-laranja) !important; opacity: 0.92 !importa
 .nav-icon { font-size: 1.25rem; }
 .nav-icon-gravar { font-size: 1.45rem; font-weight: 900; }
 .nav-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--cor-texto); color: #fff; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* MODAL VÍDEO RELIVE */
+.modal-relive {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-relive-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 16px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}

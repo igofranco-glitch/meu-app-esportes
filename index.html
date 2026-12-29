@@ -35,7 +35,7 @@
         <button class="subtab" onclick="filtrarPainel('metas', this)">Metas</button>
       </div>
 
-      <!-- Conteúdo Feed -->
+      <!-- Feed -->
       <div id="painel-feed">
         <div class="secao-topo">
           <div class="secao-titulo">🧭 Seleção de treinos</div>
@@ -57,7 +57,7 @@
         <div id="feed-atividades" style="margin-top: 12px;"></div>
       </div>
 
-      <!-- Conteúdo Clubes -->
+      <!-- Clubes -->
       <div id="painel-clubes" style="display: none;">
         <div class="card-feed">
           <h3 style="margin-bottom: 10px;">👥 Clubes em Brasília, DF</h3>
@@ -72,7 +72,7 @@
         </div>
       </div>
 
-      <!-- Conteúdo Minhas Rotas -->
+      <!-- Minhas Rotas -->
       <div id="painel-rotas" style="display: none;">
         <div class="card-feed">
           <h3 style="margin-bottom: 10px;">📍 Minhas Rotas Salvas</h3>
@@ -80,7 +80,7 @@
         </div>
       </div>
 
-      <!-- Conteúdo Metas (DIÁRIA, SEMANAL E MENSAL) -->
+      <!-- Metas (Diária, Semanal e Mensal) -->
       <div id="painel-metas" style="display: none;">
         <div class="card-feed">
           <h3 style="margin-bottom: 10px;">🎯 Minhas Metas (km)</h3>
@@ -127,7 +127,7 @@
       <div class="card-feed">
         <div class="secao-topo" style="margin:0 0 8px;">
           <h2>🗺️ Explorar Mapas</h2>
-          <button class="btn-mini-laranja" onclick="compartilharRota('Rota Parque da Cidade', '8.2 km')">Compartilhar</button>
+          <button class="btn-mini-laranja" onclick="compartilharRota('Rota Parque da Cidade', '10 km')">Compartilhar</button>
         </div>
         <p class="texto-cinza" style="font-size:0.84rem; margin-bottom: 8px;">Rotas populares e seus percursos em Brasília, DF.</p>
         <div id="mapa-explorar" class="mapa-box"></div>
@@ -142,7 +142,7 @@
       </div>
     </section>
 
-    <!-- ABA 3: TREINO (ESCOLHER -> EM ANDAMENTO -> RESUMO COM MÚSCULOS E AMIGO) -->
+    <!-- ABA 3: TREINO -->
     <section id="tela-treino" class="tela">
 
       <!-- ETAPA 1: ESCOLHER -->
@@ -230,7 +230,12 @@
           <p id="resumo-tempo-dist" class="texto-cinza" style="margin-top: 4px;"></p>
           <p id="resumo-amigos" style="font-size:0.86rem; font-weight:700; color:#0284c7; margin-top:4px;"></p>
 
-          <!-- MAPA MUSCULAR SOMENTE NA MUSCULAÇÃO -->
+          <!-- Botão de vídeo Relive (aparece no final de cardio) -->
+          <button id="btn-resumo-relive" class="btn-secundario-mini" style="display:none; margin: 10px auto 0;" onclick="abrirModalRelive(ultimoTreinoId)">
+            🎬 Gerar Vídeo do Trajeto (Relive)
+          </button>
+
+          <!-- Mapa muscular SVG (somente na musculação) -->
           <div id="resumo-mapa-muscular" style="margin-top: 16px; display: none;">
             <h3 style="font-size: 0.95rem; margin-bottom: 8px;">Músculos Trabalhados</h3>
             <div class="mapa-muscular-pro">
@@ -308,7 +313,7 @@
       <div id="lista-desafios"></div>
     </section>
 
-    <!-- ABA 5: VOCÊ (PERFIL + REGISTRO SEMANAL) -->
+    <!-- ABA 5: VOCÊ (PERFIL + REGISTRO SEMANAL + HISTÓRICO) -->
     <section id="tela-voce" class="tela">
       <div class="card-feed">
         <div class="perfil-header">
@@ -359,6 +364,31 @@
     </button>
   </nav>
 
-  <script src="app.js?v=6"></script>
+  <!-- MODAL VÍDEO ESTILO RELIVE -->
+  <div id="modal-relive" class="modal-relive" style="display: none;">
+    <div class="modal-relive-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3>🎬 Vídeo do Trajeto (Relive)</h3>
+        <button class="btn-secundario-mini" onclick="fecharModalRelive()">✕</button>
+      </div>
+
+      <canvas id="canvas-relive" width="720" height="1280" style="width:100%; max-height:420px; border-radius:12px; background:#0f172a; object-fit:contain;"></canvas>
+
+      <p id="relive-status" class="texto-cinza" style="font-size:0.82rem; margin:8px 0;">
+        Pronto para gerar a animação do percurso em HD.
+      </p>
+
+      <div style="display:flex; gap:8px;">
+        <button id="btn-gerar-relive" class="btn-principal-laranja" style="margin-top:0;" onclick="gerarVideoRelive()">
+          ▶ Gerar Vídeo HD
+        </button>
+        <a id="btn-baixar-relive" class="btn-secundario" style="display:none; text-align:center; text-decoration:none; align-items:center; justify-content:center;" download="meu-treino-sport-pro-fit.webm">
+          ⬇ Baixar
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=7"></script>
 </body>
 </html>
