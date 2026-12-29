@@ -192,7 +192,7 @@ function renderizarTreino(grupo) {
   const principais = lista.slice(0, limiteVisivel);
   const extras = lista.slice(limiteVisivel);
 
-  // Destaca o botão clicado
+  // Destaca o botão do grupo clicado
   document.querySelectorAll(".botoes-grupos button").forEach(btn => {
     btn.classList.remove("ativo");
     if (btn.getAttribute("onclick")?.includes(`'${grupo}'`)) {
@@ -200,15 +200,16 @@ function renderizarTreino(grupo) {
     }
   });
 
-  // Renderiza os 3 principais + bloco expansível com todos os outros
+  // Renderiza os 3 principais + botão recolhível com seta para os demais
   let html = principais.map((ex, i) => renderizarCardExercicio(ex, grupo, i)).join("");
 
   if (extras.length > 0) {
     const htmlExtras = extras.map((ex, idx) => renderizarCardExercicio(ex, grupo, idx + limiteVisivel)).join("");
+    const nomeGrupo = grupo.charAt(0).toUpperCase() + grupo.slice(1);
     html += `
       <details class="exercicios-extras">
         <summary>
-          <span>Ver mais ${extras.length} exercícios de ${grupo.charAt(0).toUpperCase() + grupo.slice(1)}</span>
+          <span>Ver mais ${extras.length} exercícios de ${nomeGrupo}</span>
           <span class="seta-expandir">▼</span>
         </summary>
         <div class="lista-extras">
@@ -220,8 +221,65 @@ function renderizarTreino(grupo) {
 
   container.innerHTML = html;
 
+  // Acende os músculos correspondentes na figurinha SVG e atualiza o volume
   destacarMusculoNoMapa(grupo);
   atualizarVolumeTotal();
+}
+
+function salvarCarga(chave) {
+  const input = document.getElementById(`input-${chave}`);
+  const msg = document.getElementById(`msg-${chave}`);
+  if (!input) return;
+
+  localStorage.setItem(chave, input.value);
+  if (msg) {
+    msg.textContent = "Salvo!";
+    setTimeout(() => (msg.textContent = ""), 1500);
+  }
+  atualizarVolumeTotal();
+}
+
+function destacarMusculoNoMapa(grupo) {
+  // Remove destaque de todos os músculos
+  document.querySelectorAll("svg .musculo").forEach(el => {
+    el.classList.remove("ativo");
+  });
+
+  // Acende apenas os músculos do grupo selecionado
+  const alvos = document.querySelectorAll(`svg .musc-${grupo}`);
+  alvos.forEach(el => {
+    el.classList.add("ativo");
+  });
+
+  // Atualiza legenda abaixo do mapa
+  const legenda = document.getElementById("legenda-mapa");
+  if (legenda) {
+    const nomes = {
+      peito: "Peito",
+      biceps: "Bíceps",
+      triceps: "Tríceps",
+      ombros: "Ombros",
+      costas: "Costas / Dorsais",
+      pernas: "Pernas / Glúteos",
+      core: "Abdômen / Core"
+    };
+    legenda.textContent = `Músculo Ativado: ${nomes[grupo] || grupo}`;
+  }
+}
+
+function atualizarVolumeTotal() {
+  let volumeTotal = 0;
+  for (let i = 0; i < localStorage.length; i++) {
+    const chave = localStorage.key(i);
+    if (chave && chave.startsWith("carga_")) {
+      const carga = parseFloat(localStorage.getItem(chave)) || 0;
+      volumeTotal += carga * 30; // estimativa 3x10 repetições
+    }
+  }
+  const elVol = document.getElementById("musc-volume");
+  if (elVol && volumeTotal > 0) {
+    elVol.textContent = volumeTotal.toLocaleString("pt-BR") + " kg";
+  }
 }
 
 // ==========================================
@@ -261,6 +319,7 @@ function pararDescanso() {
 // ==========================================
 let mapa = null;
 let polylineRota = null;
+let marcadorPosicao = null;
 let coordsRota = [];
 let watchId = null;
 let gpsInterval = null;
@@ -270,7 +329,7 @@ let simInterval = null;
 
 function inicializarMapaGPS() {
   const divMapa = document.getElementById("mapa-gps");
-  if (!divMapa) return;
+  if (!divMapa || typeof L === "undefined") return;
 
   if (!mapa) {
     mapa = L.map("mapa-gps").setView([-15.793889, -47.882778], 13);
@@ -323,8 +382,12 @@ function iniciarGPS() {
   coordsRota = [];
   tempoGpsSeg = 0;
   distanciaKm = 0;
-  polylineRota.setLatLngs([]);
-  if (status) status.textContent = "Rastreando localização...";
+  if (polylineRota) polylineRota.setLatLngs([]);
+  if (marcadorPosicao && mapa) {
+    mapa.removeLayer(marcadorPosicao);
+    marcadorPosicao = null;
+  }
+  if (status) status.textContent = "Buscando sinal de GPS...";
 
   gpsInterval = setInterval(() => {
     tempoGpsSeg++;
@@ -335,19 +398,46 @@ function iniciarGPS() {
     pos => {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
+      const precisao = Math.round(pos.coords.accuracy || 0);
+
       if (coordsRota.length > 0) {
         const ant = coordsRota[coordsRota.length - 1];
-        distanciaKm += calcularDistanciaKm(ant[0], ant[1], lat, lng);
+        const trecho = calcularDistanciaKm(ant[0], ant[1], lat, lng);
+        if (trecho >= 0.003) {
+          distanciaKm += trecho;
+          coordsRota.push([lat, lng]);
+        }
+      } else {
+        coordsRota.push([lat, lng]);
       }
-      coordsRota.push([lat, lng]);
-      polylineRota.setLatLngs(coordsRota);
-      mapa.setView([lat, lng], 16);
+
+      if (mapa) {
+        if (!marcadorPosicao) {
+          marcadorPosicao = L.circleMarker([lat, lng], {
+            radius: 7,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: "#0284c7",
+            fillOpacity: 1
+          }).addTo(mapa);
+        } else {
+          marcadorPosicao.setLatLng([lat, lng]);
+        }
+        polylineRota.setLatLngs(coordsRota);
+        mapa.setView([lat, lng], 16);
+      }
+
+      if (status) status.textContent = `GPS ativo • Precisão: ±${precisao} m (${coordsRota.length} pts)`;
       atualizarMetricasGPS();
     },
     err => {
-      if (status) status.textContent = "Erro de GPS: " + err.message;
+      if (status) {
+        if (err.code === 1) status.textContent = "Permissão de localização negada. Ative no navegador.";
+        else if (err.code === 2) status.textContent = "Sinal de GPS indisponível no momento.";
+        else status.textContent = "Tempo esgotado ao buscar GPS. Tente em área aberta.";
+      }
     },
-    { enableHighAccuracy: true }
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
   );
 }
 
@@ -357,7 +447,7 @@ function simularTreino() {
   coordsRota = [[-15.793889, -47.882778]];
   tempoGpsSeg = 0;
   distanciaKm = 0;
-  polylineRota.setLatLngs(coordsRota);
+  if (polylineRota) polylineRota.setLatLngs(coordsRota);
   const status = document.getElementById("gps-status");
   if (status) status.textContent = "Simulando treino...";
 
@@ -368,8 +458,10 @@ function simularTreino() {
     const novoLng = ultimo[1] + 0.00035;
     distanciaKm += calcularDistanciaKm(ultimo[0], ultimo[1], novoLat, novoLng);
     coordsRota.push([novoLat, novoLng]);
-    polylineRota.setLatLngs(coordsRota);
-    mapa.setView([novoLat, novoLng], 15);
+    if (polylineRota && mapa) {
+      polylineRota.setLatLngs(coordsRota);
+      mapa.setView([novoLat, novoLng], 15);
+    }
     atualizarMetricasGPS();
   }, 1000);
 }
