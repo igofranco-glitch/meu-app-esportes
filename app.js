@@ -1,560 +1,588 @@
 // ==========================================
-// 1. NAVEGAÇÃO ENTRE ABAS PRINCIPAIS
+// 1. NAVEGAÇÃO PRINCIPAL E SUBTABS
 // ==========================================
-function trocarAba(aba) {
-  const secMusc = document.getElementById("modulo-musculacao");
-  const secGps = document.getElementById("modulo-gps");
-  const secDesemp = document.getElementById("modulo-desempenho");
+function navegar(tela) {
+  document.querySelectorAll(".tela").forEach(el => el.classList.remove("ativa"));
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("ativa"));
 
-  const btnMusc = document.getElementById("btn-aba-musculacao");
-  const btnGps = document.getElementById("btn-aba-gps");
-  const btnDesemp = document.getElementById("btn-aba-desempenho");
+  const alvo = document.getElementById(`tela-${tela}`);
+  const btn = document.getElementById(`nav-${tela}`);
+  if (alvo) alvo.classList.add("ativa");
+  if (btn) btn.classList.add("ativa");
 
-  if (secMusc) secMusc.style.display = aba === "musculacao" ? "block" : "none";
-  if (secGps) secGps.style.display = aba === "gps" ? "block" : "none";
-  if (secDesemp) secDesemp.style.display = aba === "desempenho" ? "block" : "none";
+  if (tela === "mapas") setTimeout(inicializarMapaExplorar, 150);
+  if (tela === "desafios") renderizarDesafios();
+  if (tela === "voce") atualizarPerfil();
+  if (tela === "inicio") renderizarFeed();
+}
 
-  [btnMusc, btnGps, btnDesemp].forEach(b => b && b.classList.remove("ativa"));
-  if (aba === "musculacao" && btnMusc) btnMusc.classList.add("ativa");
-  if (aba === "gps" && btnGps) {
-    btnGps.classList.add("ativa");
-    setTimeout(inicializarMapaGPS, 150);
+function filtrarPainel(aba, btn) {
+  ["feed", "clubes", "rotas", "metas"].forEach(id => {
+    const el = document.getElementById(`painel-${id}`);
+    if (el) el.style.display = id === aba ? "block" : "none";
+  });
+  document.querySelectorAll(".subtab").forEach(b => b.classList.remove("ativa"));
+  if (btn) btn.classList.add("ativa");
+
+  if (aba === "rotas") renderizarRotasSalvas();
+  if (aba === "metas") atualizarMetaUI();
+}
+
+function voltarParaInicio() {
+  document.getElementById("treino-escolha").style.display = "block";
+  document.getElementById("treino-ativo").style.display = "none";
+  document.getElementById("treino-resumo").style.display = "none";
+  navegar("inicio");
+}
+
+function iniciarSugestao(modalidade) {
+  navegar("treino");
+  const btn = document.querySelector(`.card-modalidade[data-mod="${modalidade}"]`);
+  if (btn) selecionarModalidade(modalidade, btn);
+}
+
+// ==========================================
+// 2. ESCOLHA, CRONÔMETRO E FINALIZAÇÃO DO TREINO
+// ==========================================
+let modalidadeSelecionada = "Musculação";
+let gruposSelecionados = ["peito"];
+let sessaoInterval = null;
+let sessaoSegundos = 0;
+let sessaoPausada = false;
+
+function selecionarModalidade(mod, btnEl) {
+  modalidadeSelecionada = mod;
+  document.querySelectorAll(".card-modalidade").forEach(b => b.classList.remove("selecionada"));
+  if (btnEl) btnEl.classList.add("selecionada");
+  const boxMusc = document.getElementById("box-escolha-musculos");
+  if (boxMusc) boxMusc.style.display = mod === "Musculação" ? "block" : "none";
+}
+
+function toggleChipMusculo(chip) {
+  const grupo = chip.getAttribute("data-grupo");
+  chip.classList.toggle("ativo");
+  if (chip.classList.contains("ativo")) {
+    if (!gruposSelecionados.includes(grupo)) gruposSelecionados.push(grupo);
+  } else {
+    gruposSelecionados = gruposSelecionados.filter(g => g !== grupo);
   }
-  if (aba === "desempenho" && btnDesemp) {
-    btnDesemp.classList.add("ativa");
-    atualizarAbaDesempenho();
+}
+
+function formatarHMS(seg) {
+  const h = String(Math.floor(seg / 3600)).padStart(2, "0");
+  const m = String(Math.floor((seg % 3600) / 60)).padStart(2, "0");
+  const s = String(seg % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+
+function iniciarSessaoTreino() {
+  if (modalidadeSelecionada === "Musculação" && gruposSelecionados.length === 0) {
+    alert("Escolha pelo menos um grupo muscular.");
+    return;
+  }
+
+  document.getElementById("treino-escolha").style.display = "none";
+  document.getElementById("treino-resumo").style.display = "none";
+  document.getElementById("treino-ativo").style.display = "block";
+  document.getElementById("ativo-titulo-tipo").textContent = modalidadeSelecionada;
+
+  clearInterval(sessaoInterval);
+  sessaoSegundos = 0;
+  sessaoPausada = false;
+  document.getElementById("btn-pausar-treino").textContent = "⏸ Pausar";
+  document.getElementById("ativo-cronometro").textContent = "00:00:00";
+
+  sessaoInterval = setInterval(() => {
+    if (!sessaoPausada) {
+      sessaoSegundos++;
+      document.getElementById("ativo-cronometro").textContent = formatarHMS(sessaoSegundos);
+      atualizarMetricasGPS();
+    }
+  }, 1000);
+
+  const isMusc = modalidadeSelecionada === "Musculação";
+  document.getElementById("ativo-lista-exercicios-box").style.display = isMusc ? "block" : "none";
+  document.getElementById("ativo-metricas-gps").style.display = isMusc ? "none" : "flex";
+  document.getElementById("ativo-mapa-container").style.display = isMusc ? "none" : "block";
+
+  if (isMusc) {
+    renderizarExerciciosSessao(gruposSelecionados);
+  } else {
+    setTimeout(() => {
+      inicializarMapaGPS();
+      iniciarGPS();
+    }, 150);
+  }
+}
+
+function pausarOuRetomarTreino() {
+  sessaoPausada = !sessaoPausada;
+  document.getElementById("btn-pausar-treino").textContent = sessaoPausada ? "▶ Retomar" : "⏸ Pausar";
+}
+
+function finalizarSessaoTreino() {
+  clearInterval(sessaoInterval);
+  pararGPS();
+
+  const isMusc = modalidadeSelecionada === "Musculação";
+  const amigoInput = document.getElementById("input-amigo-treino")?.value.trim();
+  const amigos = amigoInput ? [amigoInput] : [];
+
+  const historico = obterHistoricoInicial();
+  historico.unshift({
+    id: Date.now(),
+    data: new Date().toLocaleDateString("pt-BR"),
+    hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+    modalidade: modalidadeSelecionada,
+    distanciaKm: isMusc ? 0 : Number(distanciaKm.toFixed(2)),
+    tempoSeg: sessaoSegundos,
+    grupos: isMusc ? [...gruposSelecionados] : [],
+    amigos,
+    kudos: 0,
+    curtido: false,
+    comentarios: []
+  });
+  localStorage.setItem("historico_gps", JSON.stringify(historico));
+  if (document.getElementById("input-amigo-treino")) document.getElementById("input-amigo-treino").value = "";
+
+  document.getElementById("treino-ativo").style.display = "none";
+  document.getElementById("treino-resumo").style.display = "block";
+  document.getElementById("resumo-tipo").textContent = modalidadeSelecionada;
+  document.getElementById("resumo-tempo-dist").textContent = isMusc
+    ? `Duração: ${formatarHMS(sessaoSegundos)}`
+    : `Duração: ${formatarHMS(sessaoSegundos)} • Distância: ${modalidadeSelecionada === "Natação" ? Math.round(distanciaKm * 1000) + " m" : distanciaKm.toFixed(2) + " km"}`;
+  document.getElementById("resumo-amigos").textContent = amigos.length ? `👥 Marcado com: ${amigos.join(", ")}` : "";
+
+  const boxResumoMapa = document.getElementById("resumo-mapa-muscular");
+  if (isMusc) {
+    boxResumoMapa.style.display = "block";
+    document.querySelectorAll("#resumo-mapa-muscular svg .musculo").forEach(el => el.classList.remove("ativo"));
+    gruposSelecionados.forEach(g => {
+      document.querySelectorAll(`#resumo-mapa-muscular svg .musc-${g}`).forEach(el => el.classList.add("ativo"));
+    });
+    const nomes = { peito: "Peito", costas: "Costas", biceps: "Bíceps", triceps: "Tríceps", ombros: "Ombros", pernas: "Pernas", core: "Core" };
+    document.getElementById("resumo-legenda-musculos").textContent =
+      "Trabalhados: " + gruposSelecionados.map(g => nomes[g] || g).join(", ");
+  } else {
+    boxResumoMapa.style.display = "none";
   }
 }
 
 // ==========================================
-// 2. MUSCULAÇÃO: EXERCÍCIOS COMPLETOS + EXPANSÃO
+// 3. FEED INTERATIVO (KUDOS, COMENTÁRIOS, MARCAR AMIGO, COMPARTILHAR)
+// ==========================================
+function obterHistoricoInicial() {
+  let hist = JSON.parse(localStorage.getItem("historico_gps") || "[]");
+  if (hist.length === 0) {
+    hist = [
+      { id: 101, data: "Hoje", hora: "07:46", modalidade: "Ciclismo", distanciaKm: 21.5, tempoSeg: 3420, grupos: [], amigos: ["Alexandre Sena"], kudos: 4, curtido: false, comentarios: [{ autor: "Alexandre Sena", texto: "Pedal forte demais hoje!" }] },
+      { id: 102, data: "Ontem", hora: "18:15", modalidade: "Corrida", distanciaKm: 8.2, tempoSeg: 3120, grupos: [], amigos: [], kudos: 2, curtido: false, comentarios: [] }
+    ];
+    localStorage.setItem("historico_gps", JSON.stringify(hist));
+  }
+  return hist;
+}
+
+function renderizarFeed() {
+  const feed = document.getElementById("feed-atividades");
+  if (!feed) return;
+  const hist = obterHistoricoInicial();
+
+  feed.innerHTML = hist.map(t => `
+    <article class="card-feed">
+      <div class="feed-header">
+        <div class="avatar-mini">IF</div>
+        <div>
+          <div class="feed-nome">Igo Franco</div>
+          <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade} • Brasília, DF</div>
+        </div>
+      </div>
+      ${t.amigos && t.amigos.length ? `<div class="feed-amigos">👥 Treinou com ${t.amigos.join(", ")}</div>` : ""}
+      <h3 class="feed-titulo">${t.modalidade === "Musculação" ? "Treino de Musculação" : `Treino de ${t.modalidade}`}</h3>
+      <div class="feed-stats">
+        <div><small>${t.modalidade === "Musculação" ? "Músculos" : "Distância"}</small><strong>${t.modalidade === "Musculação" ? (t.grupos?.length || 1) + " grp" : t.distanciaKm + " km"}</strong></div>
+        <div><small>Tempo</small><strong>${formatarHMS(t.tempoSeg || 0)}</strong></div>
+        <div><small>Kudos</small><strong>👍 ${t.kudos || 0}</strong></div>
+      </div>
+      <div class="feed-acoes">
+        <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})">👍 ${t.curtido ? "Curtido" : "Kudos"}</button>
+        <button class="btn-acao-social" onclick="marcarAmigoNoTreino(${t.id})">➕ Amigo</button>
+        <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade}', '${t.distanciaKm ? t.distanciaKm + " km" : formatarHMS(t.tempoSeg || 0)}')">🔗 Compart.</button>
+      </div>
+      <div class="comentarios-box">
+        ${(t.comentarios || []).map(c => `<div class="comentario-item"><strong>${c.autor}:</strong> ${c.texto}</div>`).join("")}
+        <div class="comentario-form">
+          <input type="text" id="com-${t.id}" class="input-clean" style="flex:1; padding:5px 8px; font-size:0.78rem;" placeholder="Comentar treino...">
+          <button class="btn-mini-laranja" style="padding:4px 10px;" onclick="enviarComentario(${t.id})">Enviar</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function darKudos(id) {
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === id);
+  if (!item) return;
+  item.curtido = !item.curtido;
+  item.kudos = (item.kudos || 0) + (item.curtido ? 1 : -1);
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+}
+
+function enviarComentario(id) {
+  const input = document.getElementById(`com-${id}`);
+  if (!input || !input.value.trim()) return;
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === id);
+  if (!item) return;
+  item.comentarios = item.comentarios || [];
+  item.comentarios.push({ autor: "Igo Franco", texto: input.value.trim() });
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+}
+
+function marcarAmigoNoTreino(id) {
+  const nome = prompt("Digite o nome do amigo que treinou com você (ele ficará marcado neste treino):");
+  if (!nome || !nome.trim()) return;
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === id);
+  if (!item) return;
+  item.amigos = item.amigos || [];
+  if (!item.amigos.includes(nome.trim())) item.amigos.push(nome.trim());
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+}
+
+function compartilharRota(titulo, detalhe) {
+  const texto = `Confira este treino no Sport Pro Fit: ${titulo} (${detalhe}) — Brasília, DF!`;
+  if (navigator.share) {
+    navigator.share({ title: "Sport Pro Fit", text: texto }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(texto);
+    alert("Link/resumo copiado! Cole no WhatsApp para compartilhar.");
+  } else {
+    alert(texto);
+  }
+}
+
+// ==========================================
+// 4. DESAFIOS, ROTAS SALVAS E METAS (DIÁRIA / SEMANAL / MENSAL)
+// ==========================================
+const DESAFIOS_PADRAO = [
+  { id: "d1", titulo: "Desafio do mês: 10 dias de atividade", desc: "Faça pelo menos 15 min de atividade por dia.", selo: "10x" },
+  { id: "d2", titulo: "100 km de Corrida", desc: "Some 100 km correndo neste mês.", selo: "100 km" },
+  { id: "d3", titulo: "200 km de Pedal", desc: "Complete 200 km de ciclismo no mês.", selo: "200 km" }
+];
+
+function renderizarDesafios() {
+  const container = document.getElementById("lista-desafios");
+  if (!container) return;
+  const aceitos = JSON.parse(localStorage.getItem("desafios_aceitos") || "[]");
+  container.innerHTML = DESAFIOS_PADRAO.map(d => {
+    const entrou = aceitos.includes(d.id);
+    return `
+      <div class="card-desafio">
+        <div class="desafio-topo">
+          <strong>${d.titulo}</strong>
+          <span class="desafio-selo">${d.selo}</span>
+        </div>
+        <p class="texto-cinza" style="font-size:0.82rem; margin-bottom:10px;">${d.desc}</p>
+        <button class="${entrou ? "btn-secundario-mini" : "btn-mini-laranja"}" style="width:100%;" onclick="participarDesafio('${d.id}')">
+          ${entrou ? "✓ Participando" : "Participar do desafio"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function participarDesafio(id) {
+  let aceitos = JSON.parse(localStorage.getItem("desafios_aceitos") || "[]");
+  if (aceitos.includes(id)) aceitos = aceitos.filter(x => x !== id);
+  else aceitos.push(id);
+  localStorage.setItem("desafios_aceitos", JSON.stringify(aceitos));
+  renderizarDesafios();
+}
+
+function renderizarRotasSalvas() {
+  const el = document.getElementById("lista-rotas-salvas");
+  if (!el) return;
+  const hist = obterHistoricoInicial().filter(t => t.distanciaKm > 0);
+  el.innerHTML = hist.length
+    ? hist.map(t => `
+        <div class="item-grupo">
+          <div><strong>${t.modalidade} (${t.data})</strong><small>${t.distanciaKm} km • ${formatarHMS(t.tempoSeg || 0)}</small></div>
+          <button class="btn-secundario-mini" onclick="compartilharRota('${t.modalidade}', '${t.distanciaKm} km')">Enviar</button>
+        </div>
+      `).join("")
+    : `<p class="texto-cinza">Nenhuma rota gravada ainda.</p>`;
+}
+
+function obterMetas() {
+  return JSON.parse(localStorage.getItem("metas_km") || '{"diaria":5,"semanal":30,"mensal":100}');
+}
+
+function carregarValorMetaEdit() {
+  const tipo = document.getElementById("tipo-meta-edit")?.value || "mensal";
+  const metas = obterMetas();
+  const input = document.getElementById("input-meta-km");
+  if (input) input.value = metas[tipo];
+}
+
+function salvarMeta() {
+  const tipo = document.getElementById("tipo-meta-edit")?.value || "mensal";
+  const val = parseFloat(document.getElementById("input-meta-km")?.value) || 0;
+  if (val <= 0) return;
+  const metas = obterMetas();
+  metas[tipo] = val;
+  localStorage.setItem("metas_km", JSON.stringify(metas));
+  atualizarMetaUI();
+}
+
+function atualizarMetaUI() {
+  const metas = obterMetas();
+  const hist = obterHistoricoInicial();
+  const hojeStr = new Date().toLocaleDateString("pt-BR");
+
+  const kmHoje = hist
+    .filter(t => t.data === hojeStr || t.data === "Hoje")
+    .reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
+
+  const kmSemana = hist
+    .slice(0, 7)
+    .reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
+
+  const kmMes = hist.reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
+
+  const preencherBarra = (tipo, atual, alvo) => {
+    const pct = Math.min(100, Math.round((atual / alvo) * 100));
+    const barra = document.getElementById(`barra-meta-${tipo}`);
+    const texto = document.getElementById(`texto-meta-${tipo}`);
+    if (barra) barra.style.width = `${pct}%`;
+    if (texto) texto.textContent = `${atual.toFixed(1)} / ${alvo} km (${pct}%)`;
+  };
+
+  preencherBarra("diaria", kmHoje, metas.diaria);
+  preencherBarra("semanal", kmSemana, metas.semanal);
+  preencherBarra("mensal", kmMes, metas.mensal);
+  carregarValorMetaEdit();
+}
+
+// ==========================================
+// 5. EXERCÍCIOS DE MUSCULAÇÃO
 // ==========================================
 const BANCO_EXERCICIOS = {
   peito: [
-    // Principais (visíveis)
-    { nome: "Supino Reto com Barra", series: "4 x 8-10", dica: "Escápulas retraídas e desça a barra até a linha do peito." },
-    { nome: "Supino Inclinado com Halteres", series: "3 x 10-12", dica: "Foco no peitoral superior; controle a descida." },
-    { nome: "Crucifixo na Polia (Crossover)", series: "3 x 12-15", dica: "Leve flexão nos cotovelos durante todo o arco." },
-    // Extras (expandíveis)
-    { nome: "Supino Reto com Halteres", series: "3 x 10-12", dica: "Permite maior amplitude que a barra." },
-    { nome: "Supino Inclinado com Barra", series: "4 x 8-10", dica: "Banco entre 30° e 45° para não sobrecarregar o ombro." },
-    { nome: "Supino Declinado com Barra ou Halteres", series: "3 x 10-12", dica: "Foco na porção inferior do peitoral." },
-    { nome: "Supino na Máquina (Articulado/Reto)", series: "3 x 10-12", dica: "Ótimo para ir até a falha com segurança." },
-    { nome: "Supino Inclinado na Máquina", series: "3 x 10-12", dica: "Mantenha os ombros baixos e apoiados no banco." },
-    { nome: "Crucifixo Reto com Halteres", series: "3 x 12", dica: "Alongue bem na descida sem forçar a articulação do ombro." },
-    { nome: "Crucifixo Inclinado com Halteres", series: "3 x 12", dica: "Combine alongamento e contração no topo." },
-    { nome: "Voador / Peck Deck (Máquina)", series: "3 x 12-15", dica: "Segure 1 segundo no pico de contração." },
-    { nome: "Crossover Polia Baixa (de baixo p/ cima)", series: "3 x 12-15", dica: "Excelente ênfase no peitoral superior." },
-    { nome: "Crossover Polia Alta (de cima p/ baixo)", series: "3 x 12-15", dica: "Direciona o esforço para a parte inferior do peito." },
-    { nome: "Flexão de Braços Tradicional", series: "3 x até a falha", dica: "Corpo alinhado e cotovelos a 45° do tronco." },
-    { nome: "Flexão Declinada (pés elevados)", series: "3 x 12-15", dica: "Aumenta a carga no peitoral superior e ombros." },
-    { nome: "Paralelas (foco peitoral)", series: "3 x 8-12", dica: "Incline o tronco levemente à frente ao descer." },
-    { nome: "Pullover com Halter", series: "3 x 12", dica: "Expande a caixa torácica e recruta peitoral e dorsal." }
+    { nome: "Supino Reto com Barra", series: "4 x 8-10", dica: "Escápulas retraídas." },
+    { nome: "Supino Inclinado com Halteres", series: "3 x 10-12", dica: "Foco no peitoral superior." },
+    { nome: "Crucifixo na Polia", series: "3 x 12-15", dica: "Leve flexão nos cotovelos." },
+    { nome: "Voador / Peck Deck", series: "3 x 12-15", dica: "Segure 1s no pico." }
   ],
-
   biceps: [
-    // Principais (visíveis)
-    { nome: "Rosca Direta (Barra Reta ou W)", series: "4 x 8-12", dica: "Evite balançar o tronco; a barra W alivia os punhos." },
-    { nome: "Rosca Alternada com Supinação", series: "3 x 10-12", dica: "Gire o punho na subida para recrutamento máximo." },
-    { nome: "Rosca Martelo com Halteres", series: "3 x 12", dica: "Trabalha braquial e antebraço." },
-    // Extras (expandíveis)
-    { nome: "Rosca Scott com Barra W", series: "3 x 10-12", dica: "Isola bem o bíceps impedindo impulso do corpo." },
-    { nome: "Rosca Scott na Máquina", series: "3 x 12", dica: "Mantenha tensão constante no movimento." },
-    { nome: "Rosca Concentrada", series: "3 x 10-12 (cada braço)", dica: "Apoie o cotovelo na parte interna da coxa." },
-    { nome: "Rosca Inclinada com Halteres", series: "3 x 10-12", dica: "Alongamento intenso da cabeça longa do bíceps." },
-    { nome: "Rosca Direta na Polia Baixa (Barra Reta/W)", series: "3 x 12", dica: "Resistência contínua em toda a amplitude." },
-    { nome: "Rosca Martelo na Polia (Corda)", series: "3 x 12-15", dica: "Foco em espessura de braço e antebraço." },
-    { nome: "Rosca Aranha (Spider Curl)", series: "3 x 10-12", dica: "Peito apoiado no banco inclinado para isolamento total." },
-    { nome: "Rosca 21 (Barra)", series: "3 x 21", dica: "7 repetições embaixo, 7 em cima e 7 completas." },
-    { nome: "Rosca Zottman", series: "3 x 10-12", dica: "Sobe supinado, gira no topo e desce pronado." },
-    { nome: "Rosca Inversa (Pegada Pronada)", series: "3 x 12-15", dica: "Fortalece antebraço e braquiorradial." },
-    { nome: "Rosca Unilateral na Polia Alta (Duplo Bíceps)", series: "3 x 12-15", dica: "Ótimo pico de contração." }
+    { nome: "Rosca Direta", series: "4 x 8-12", dica: "Sem balançar o tronco." },
+    { nome: "Rosca Alternada", series: "3 x 10-12", dica: "Gire o punho na subida." },
+    { nome: "Rosca Martelo", series: "3 x 12", dica: "Foco em braquial." }
   ],
-
   triceps: [
-    // Principais (visíveis)
-    { nome: "Tríceps Pulley (Corda)", series: "4 x 10-12", dica: "Abra a corda no final para máxima contração." },
-    { nome: "Tríceps Testa com Barra W", series: "3 x 10-12", dica: "Mantenha os cotovelos fixos e apontados para cima." },
-    { nome: "Mergulho no Banco ou Paralelas", series: "3 x 10-12", dica: "Desça com controle mantendo o tronco próximo." },
-    // Extras (expandíveis)
-    { nome: "Tríceps Pulley (Barra Reta ou V)", series: "3 x 10-12", dica: "Permite cargas maiores que a corda." },
-    { nome: "Tríceps Francês com Halter (Unilateral)", series: "3 x 10-12", dica: "Excelente alongamento da cabeça longa." },
-    { nome: "Tríceps Francês na Polia (Corda)", series: "3 x 12", dica: "Mantenha o tronco inclinado à frente e cotovelos firmes." },
-    { nome: "Tríceps Coice com Halter", series: "3 x 12-15", dica: "Mantenha o cotovelo alto e estenda completamente." },
-    { nome: "Tríceps Coice na Polia", series: "3 x 12-15", dica: "Tensão constante durante todo o movimento." },
-    { nome: "Supino Fechado", series: "4 x 8-10", dica: "Pegada na largura dos ombros; ótimo exercício composto." },
-    { nome: "Tríceps Máquina (Extensão)", series: "3 x 12", dica: "Estabilidade total para focar apenas no tríceps." },
-    { nome: "Flexão Diamante (Mãos juntas)", series: "3 x até a falha", dica: "Excelente variação com peso corporal." },
-    { nome: "Tríceps Unilateral na Polia (Pegada Inversa)", series: "3 x 12", dica: "Trabalha a cabeça medial com foco e controle." }
+    { nome: "Tríceps Pulley (Corda)", series: "4 x 10-12", dica: "Abra a corda no final." },
+    { nome: "Tríceps Testa", series: "3 x 10-12", dica: "Cotovelos fixos." }
   ],
-
   ombros: [
-    // Principais (visíveis)
-    { nome: "Desenvolvimento com Halteres", series: "4 x 8-12", dica: "Suba sem travar totalmente os cotovelos no topo." },
-    { nome: "Elevação Lateral com Halteres", series: "4 x 12-15", dica: "Eleve até a linha dos ombros com controle." },
-    { nome: "Crucifixo Inverso (Posterior de Ombro)", series: "3 x 12-15", dica: "Foco na parte posterior e postura." },
-    // Extras (expandíveis)
-    { nome: "Desenvolvimento Militar com Barra", series: "4 x 8-10", dica: "Core bem contraído para proteger a lombar." },
-    { nome: "Desenvolvimento Arnold", series: "3 x 10-12", dica: "Gira os punhos durante a subida para ativação completa." },
-    { nome: "Desenvolvimento na Máquina", series: "3 x 10-12", dica: "Seguro para progredir carga." },
-    { nome: "Elevação Lateral na Polia", series: "3 x 12-15", dica: "Tensão desde o início do movimento." },
-    { nome: "Elevação Lateral na Máquina", series: "3 x 12-15", dica: "Isolamento limpo do deltoide medial." },
-    { nome: "Elevação Frontal com Halteres ou Anilha", series: "3 x 12", dica: "Evite jogar o corpo para trás." },
-    { nome: "Elevação Frontal na Polia (Corda)", series: "3 x 12", dica: "Excelente para deltoide anterior." },
-    { nome: "Face Pull na Polia", series: "3 x 15", dica: "Saúde dos ombros, manguito e posterior." },
-    { nome: "Remada Alta (Barra ou Polia)", series: "3 x 10-12", dica: "Pegada um pouco mais aberta que os ombros." },
-    { nome: "Encolhimento com Halteres (Trapézio)", series: "4 x 12-15", dica: "Suba os ombros verticalmente, sem girar." },
-    { nome: "Encolhimento com Barra", series: "3 x 12-15", dica: "Segure 1 segundo no topo." }
+    { nome: "Desenvolvimento com Halteres", series: "4 x 8-12", dica: "Controle a descida." },
+    { nome: "Elevação Lateral", series: "4 x 12-15", dica: "Até a linha dos ombros." }
   ],
-
   costas: [
-    // Principais (visíveis)
-    { nome: "Puxada Frontal na Polia (Aberta)", series: "4 x 8-12", dica: "Puxe em direção ao peito mantendo a postura ereta." },
-    { nome: "Remada Curvada com Barra", series: "4 x 8-10", dica: "Tronco firme e aproxime as escápulas no final." },
-    { nome: "Remada Unilateral (Serrote)", series: "3 x 10-12", dica: "Puxe o halter em direção ao quadril." },
-    // Extras (expandíveis)
-    { nome: "Barra Fixa (Pegada Pronada)", series: "4 x até a falha", dica: "Exercício rei para largura das costas." },
-    { nome: "Barra Fixa Supinada (Chin-up)", series: "3 x até a falha", dica: "Maior auxílio do bíceps e dorsal inferior." },
-    { nome: "Gráviton (Barra Fixa Assistida)", series: "3 x 10-12", dica: "Ótimo para ganhar força e controle na barra." },
-    { nome: "Puxada Supinada ou Triângulo (Polia)", series: "3 x 10-12", dica: "Alongamento e foco no miolo/inferior das dorsais." },
-    { nome: "Remada Baixa na Polia (Triângulo)", series: "3 x 10-12", dica: "Mantenha a coluna reta sem balançar." },
-    { nome: "Remada Cavalinho (Barra T)", series: "4 x 8-10", dica: "Excelente para densidade das costas." },
-    { nome: "Remada na Máquina Articulada", series: "3 x 10-12", dica: "Peito apoiado reduz sobrecarga na lombar." },
-    { nome: "Pulldown na Polia (Braços Estendidos)", series: "3 x 12-15", dica: "Isola muito bem o grande dorsal." },
-    { nome: "Levantamento Terra", series: "3 x 6-8", dica: "Técnica rigorosa e coluna neutra sempre." },
-    { nome: "Extensão Lombar (Banco Romano)", series: "3 x 12-15", dica: "Fortalece eretores da espinha." }
+    { nome: "Puxada Frontal", series: "4 x 8-12", dica: "Postura ereta." },
+    { nome: "Remada Curvada", series: "4 x 8-10", dica: "Aproxime as escápulas." }
   ],
-
   pernas: [
-    // Principais (visíveis)
-    { nome: "Agachamento Livre com Barra", series: "4 x 8-10", dica: "Core firme e joelhos alinhados com a ponta dos pés." },
-    { nome: "Leg Press 45°", series: "4 x 10-12", dica: "Não trave os joelhos no topo do movimento." },
-    { nome: "Cadeira Extensora", series: "3 x 12-15", dica: "Segure 1 segundo na contração máxima." },
-    // Extras (expandíveis)
-    { nome: "Agachamento no Smith", series: "3 x 10-12", dica: "Estabilidade extra para focar em quadríceps." },
-    { nome: "Agachamento Búlgaro", series: "3 x 10 (cada perna)", dica: "Ótimo para força unilateral e glúteos." },
-    { nome: "Agachamento Sumô (Halter ou Barra)", series: "3 x 12", dica: "Foco em adutores e glúteos." },
-    { nome: "Hack Squat (Máquina)", series: "3 x 10-12", dica: "Desça com controle e empurre com o pé inteiro." },
-    { nome: "Afundo / Passada com Halteres", series: "3 x 10 (cada perna)", dica: "Excelente para equilíbrio e corredores." },
-    { nome: "Mesa Flexora (Posterior)", series: "4 x 10-12", dica: "Mantenha o quadril pressionado no banco." },
-    { nome: "Cadeira Flexora (Posterior)", series: "3 x 12", dica: "Ótima ativação de isquiotibiais." },
-    { nome: "Stiff com Barra ou Halteres", series: "4 x 8-10", dica: "Desça levando o quadril para trás e coluna reta." },
-    { nome: "Elevação Pélvica com Barra (Hip Thrust)", series: "4 x 10-12", dica: "Melhor exercício isolado para glúteos." },
-    { nome: "Cadeira Abdutora", series: "3 x 15", dica: "Fortalece glúteo médio (essencial na corrida)." },
-    { nome: "Cadeira Adutora", series: "3 x 15", dica: "Trabalha a parte interna da coxa." },
-    { nome: "Panturrilha em Pé (Máquina/Degrau)", series: "4 x 15-20", dica: "Amplitude total: alonga embaixo e sobe tudo." },
-    { nome: "Panturrilha Sentado (Máquina)", series: "3 x 15-20", dica: "Maior foco no músculo sóleo." }
+    { nome: "Agachamento Livre", series: "4 x 8-10", dica: "Core firme." },
+    { nome: "Leg Press 45°", series: "4 x 10-12", dica: "Não trave os joelhos." },
+    { nome: "Cadeira Extensora", series: "3 x 12-15", dica: "Segure 1s no topo." }
   ],
-
   core: [
-    // Principais (visíveis)
-    { nome: "Prancha Isométrica", series: "3 x 45-60s", dica: "Corpo alinhado sem deixar o quadril cair." },
-    { nome: "Abdominal Infra (Elevação de Pernas)", series: "3 x 12-15", dica: "Controle a descida para proteger a lombar." },
-    { nome: "Abdominal Supra na Polia (Corda)", series: "3 x 12-15", dica: "Enrole o tronco aproximando as costelas do quadril." },
-    // Extras (expandíveis)
-    { nome: "Prancha Lateral (Isométrica)", series: "3 x 30-45s (cada lado)", dica: "Fortalece oblíquos e estabilização." },
-    { nome: "Abdominal Supra no Solo (Crunch)", series: "3 x 15-20", dica: "Expire na subida e evite puxar o pescoço." },
-    { nome: "Abdominal Bicicleta", series: "3 x 20 (alternados)", dica: "Excelente para oblíquos e coordenação." },
-    { nome: "Elevação de Pernas na Barra Fixa", series: "3 x 10-12", dica: "Evite balançar o corpo." },
-    { nome: "Abdominal Remador", series: "3 x 15", dica: "Trabalha o abdômen de forma dinâmica." },
-    { nome: "Roda Abdominal (Ab Wheel)", series: "3 x 10-12", dica: "Mantenha a lombar firme durante toda a extensão." },
-    { nome: "Russian Twist (Giro Russo)", series: "3 x 20", dica: "Pode ser feito com anilha ou peso corporal." },
-    { nome: "Dead Bug (Inseto Morto)", series: "3 x 10 (cada lado)", dica: "Ótimo para estabilidade de coluna e corredores." },
-    { nome: "Escalador (Mountain Climber)", series: "3 x 30s", dica: "Core firme + estímulo cardiovascular." },
-    { nome: "Vácuo Abdominal", series: "3 x 20s", dica: "Ativa o transverso do abdômen." }
+    { nome: "Prancha Isométrica", series: "3 x 45-60s", dica: "Corpo alinhado." },
+    { nome: "Abdominal Infra", series: "3 x 12-15", dica: "Desça com controle." }
   ]
 };
 
-function renderizarCardExercicio(ex, grupo, i) {
-  const chaveCarga = `carga_${grupo}_${i}`;
-  const cargaSalva = localStorage.getItem(chaveCarga) || "";
+function renderizarExerciciosSessao(grupos) {
+  const container = document.getElementById("lista-exercicios");
+  if (!container) return;
+  let html = "";
+  grupos.forEach(grupo => {
+    const lista = BANCO_EXERCICIOS[grupo] || [];
+    const nomeGrupo = grupo.charAt(0).toUpperCase() + grupo.slice(1);
+    const principais = lista.slice(0, 2);
+    const extras = lista.slice(2);
+    html += `<h4 style="margin:8px 0 6px; color:var(--cor-laranja);">${nomeGrupo}</h4>`;
+    html += principais.map((ex, i) => cardExercicioHTML(ex, grupo, i)).join("");
+    if (extras.length > 0) {
+      html += `
+        <details class="exercicios-extras">
+          <summary><span>Ver mais ${extras.length} de ${nomeGrupo}</span><span class="seta-expandir">▼</span></summary>
+          ${extras.map((ex, idx) => cardExercicioHTML(ex, grupo, idx + 2)).join("")}
+        </details>
+      `;
+    }
+  });
+  container.innerHTML = html;
+}
+
+function cardExercicioHTML(ex, grupo, i) {
+  const chave = `carga_${grupo}_${i}`;
+  const carga = localStorage.getItem(chave) || "";
   return `
     <div class="card-exercicio">
       <h4>${ex.nome}</h4>
       <p><strong>Séries:</strong> ${ex.series}</p>
       <div class="dica">💡 ${ex.dica}</div>
       <div class="controle-carga">
-        <label>Última carga (kg):</label>
-        <input type="number" id="input-${chaveCarga}" value="${cargaSalva}" placeholder="Ex: 20">
-        <button onclick="salvarCarga('${chaveCarga}')">Salvar</button>
-        <span id="msg-${chaveCarga}" class="msg-salvo"></span>
+        <label style="font-size:0.78rem;">Carga (kg):</label>
+        <input type="number" id="in-${chave}" value="${carga}" placeholder="20">
+        <button onclick="localStorage.setItem('${chave}', document.getElementById('in-${chave}').value); this.textContent='OK!'">Salvar</button>
       </div>
     </div>
   `;
 }
 
-function renderizarTreino(grupo) {
-  const container = document.getElementById("lista-exercicios");
-  if (!container) return;
-
-  const lista = BANCO_EXERCICIOS[grupo] || [];
-  const limiteVisivel = 3;
-  const principais = lista.slice(0, limiteVisivel);
-  const extras = lista.slice(limiteVisivel);
-
-  // Destaca o botão do grupo clicado
-  document.querySelectorAll(".botoes-grupos button").forEach(btn => {
-    btn.classList.remove("ativo");
-    if (btn.getAttribute("onclick")?.includes(`'${grupo}'`)) {
-      btn.classList.add("ativo");
-    }
-  });
-
-  // Renderiza os 3 principais + botão recolhível com seta para os demais
-  let html = principais.map((ex, i) => renderizarCardExercicio(ex, grupo, i)).join("");
-
-  if (extras.length > 0) {
-    const htmlExtras = extras.map((ex, idx) => renderizarCardExercicio(ex, grupo, idx + limiteVisivel)).join("");
-    const nomeGrupo = grupo.charAt(0).toUpperCase() + grupo.slice(1);
-    html += `
-      <details class="exercicios-extras">
-        <summary>
-          <span>Ver mais ${extras.length} exercícios de ${nomeGrupo}</span>
-          <span class="seta-expandir">▼</span>
-        </summary>
-        <div class="lista-extras">
-          ${htmlExtras}
-        </div>
-      </details>
-    `;
-  }
-
-  container.innerHTML = html;
-
-  // Acende os músculos correspondentes na figurinha SVG e atualiza o volume
-  destacarMusculoNoMapa(grupo);
-  atualizarVolumeTotal();
-}
-
-function salvarCarga(chave) {
-  const input = document.getElementById(`input-${chave}`);
-  const msg = document.getElementById(`msg-${chave}`);
-  if (!input) return;
-
-  localStorage.setItem(chave, input.value);
-  if (msg) {
-    msg.textContent = "Salvo!";
-    setTimeout(() => (msg.textContent = ""), 1500);
-  }
-  atualizarVolumeTotal();
-}
-
-function destacarMusculoNoMapa(grupo) {
-  // Remove destaque de todos os músculos
-  document.querySelectorAll("svg .musculo").forEach(el => {
-    el.classList.remove("ativo");
-  });
-
-  // Acende apenas os músculos do grupo selecionado
-  const alvos = document.querySelectorAll(`svg .musc-${grupo}`);
-  alvos.forEach(el => {
-    el.classList.add("ativo");
-  });
-
-  // Atualiza legenda abaixo do mapa
-  const legenda = document.getElementById("legenda-mapa");
-  if (legenda) {
-    const nomes = {
-      peito: "Peito",
-      biceps: "Bíceps",
-      triceps: "Tríceps",
-      ombros: "Ombros",
-      costas: "Costas / Dorsais",
-      pernas: "Pernas / Glúteos",
-      core: "Abdômen / Core"
-    };
-    legenda.textContent = `Músculo Ativado: ${nomes[grupo] || grupo}`;
-  }
-}
-
-function atualizarVolumeTotal() {
-  let volumeTotal = 0;
-  for (let i = 0; i < localStorage.length; i++) {
-    const chave = localStorage.key(i);
-    if (chave && chave.startsWith("carga_")) {
-      const carga = parseFloat(localStorage.getItem(chave)) || 0;
-      volumeTotal += carga * 30; // estimativa 3x10 repetições
-    }
-  }
-  const elVol = document.getElementById("musc-volume");
-  if (elVol && volumeTotal > 0) {
-    elVol.textContent = volumeTotal.toLocaleString("pt-BR") + " kg";
-  }
-}
-
 // ==========================================
-// 3. CRONÔMETRO DE DESCANSO
+// 6. GPS E MAPAS (LEAFLET)
 // ==========================================
-let timerInterval = null;
-let segundosRestantes = 0;
+let mapa = null, mapaExplorar = null, polylineRota = null, marcadorPosicao = null;
+let coordsRota = [], watchId = null, simInterval = null, distanciaKm = 0;
 
-function formatarSegundos(seg) {
-  const m = String(Math.floor(seg / 60)).padStart(2, "0");
-  const s = String(seg % 60).padStart(2, "0");
-  return `${m}:${s}`;
+function inicializarMapaExplorar() {
+  const div = document.getElementById("mapa-explorar");
+  if (!div || typeof L === "undefined") return;
+  if (!mapaExplorar) {
+    mapaExplorar = L.map("mapa-explorar").setView([-15.838, -48.027], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapaExplorar);
+  } else { mapaExplorar.invalidateSize(); }
 }
-
-function iniciarDescanso(segundos) {
-  const display = document.getElementById("display-timer");
-  clearInterval(timerInterval);
-  segundosRestantes = segundos;
-  if (display) display.textContent = formatarSegundos(segundosRestantes);
-
-  timerInterval = setInterval(() => {
-    segundosRestantes--;
-    if (display) display.textContent = formatarSegundos(Math.max(0, segundosRestantes));
-    if (segundosRestantes <= 0) {
-      clearInterval(timerInterval);
-      if (display) display.textContent = "00:00";
-    }
-  }, 1000);
-}
-
-function pararDescanso() {
-  clearInterval(timerInterval);
-}
-
-// ==========================================
-// 4. RASTREAMENTO GPS (LEAFLET) & SIMULADOR
-// ==========================================
-let mapa = null;
-let polylineRota = null;
-let marcadorPosicao = null;
-let coordsRota = [];
-let watchId = null;
-let gpsInterval = null;
-let tempoGpsSeg = 0;
-let distanciaKm = 0;
-let simInterval = null;
 
 function inicializarMapaGPS() {
-  const divMapa = document.getElementById("mapa-gps");
-  if (!divMapa || typeof L === "undefined") return;
-
+  const div = document.getElementById("mapa-gps");
+  if (!div || typeof L === "undefined") return;
   if (!mapa) {
-    mapa = L.map("mapa-gps").setView([-15.793889, -47.882778], 13);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "© OpenStreetMap"
-    }).addTo(mapa);
-    polylineRota = L.polyline([], { color: "#0284c7", weight: 5 }).addTo(mapa);
-  } else {
-    mapa.invalidateSize();
-  }
+    mapa = L.map("mapa-gps").setView([-15.838, -48.027], 14);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(mapa);
+    polylineRota = L.polyline([], { color: "#fc4c02", weight: 5 }).addTo(mapa);
+  } else { mapa.invalidateSize(); }
 }
 
 function atualizarMetricasGPS() {
-  const modalidade = document.getElementById("seletor-modalidade")?.value || "Corrida";
-  const elTempo = document.getElementById("gps-tempo");
   const elDist = document.getElementById("gps-distancia");
-  const elLabelRitmo = document.getElementById("label-ritmo");
   const elPace = document.getElementById("gps-pace");
-
-  if (elTempo) elTempo.textContent = formatarSegundos(tempoGpsSeg);
-
-  if (modalidade === "Natação") {
-    const metros = Math.round(distanciaKm * 1000);
-    if (elDist) elDist.textContent = `${metros} m`;
-    if (elLabelRitmo) elLabelRitmo.textContent = "Ritmo /100m";
-    const pace100 = metros > 0 ? (tempoGpsSeg / (metros / 100)) : 0;
-    if (elPace) elPace.textContent = `${formatarSegundos(Math.round(pace100))} /100m`;
+  const elLabel = document.getElementById("label-ritmo");
+  if (!elDist || !elPace) return;
+  if (modalidadeSelecionada === "Natação") {
+    const m = Math.round(distanciaKm * 1000);
+    elDist.textContent = `${m} m`;
+    elLabel.textContent = "Ritmo /100m";
+    const p = m > 0 ? Math.round(sessaoSegundos / (m / 100)) : 0;
+    elPace.textContent = `${Math.floor(p / 60)}:${String(p % 60).padStart(2, "0")}`;
   } else {
-    if (elDist) elDist.textContent = `${distanciaKm.toFixed(2)} km`;
-    if (elLabelRitmo) elLabelRitmo.textContent = modalidade === "Ciclismo" ? "Vel. Méd" : "Pace";
-    if (modalidade === "Ciclismo") {
-      const vel = tempoGpsSeg > 0 ? (distanciaKm / (tempoGpsSeg / 3600)) : 0;
-      if (elPace) elPace.textContent = `${vel.toFixed(1)} km/h`;
+    elDist.textContent = `${distanciaKm.toFixed(2)} km`;
+    elLabel.textContent = modalidadeSelecionada === "Ciclismo" ? "Vel. Méd" : "Pace";
+    if (modalidadeSelecionada === "Ciclismo") {
+      const v = sessaoSegundos > 0 ? (distanciaKm / (sessaoSegundos / 3600)) : 0;
+      elPace.textContent = `${v.toFixed(1)} km/h`;
     } else {
-      const paceSeg = distanciaKm > 0 ? (tempoGpsSeg / distanciaKm) : 0;
-      if (elPace) elPace.textContent = `${formatarSegundos(Math.round(paceSeg))} /km`;
+      const p = distanciaKm > 0 ? Math.round(sessaoSegundos / distanciaKm) : 0;
+      elPace.textContent = `${Math.floor(p / 60)}:${String(p % 60).padStart(2, "0")} /km`;
     }
   }
 }
 
 function iniciarGPS() {
-  inicializarMapaGPS();
   const status = document.getElementById("gps-status");
-  if (!navigator.geolocation) {
-    if (status) status.textContent = "GPS não suportado neste navegador.";
-    return;
-  }
-
-  pararGPS();
-  coordsRota = [];
-  tempoGpsSeg = 0;
-  distanciaKm = 0;
+  if (!navigator.geolocation) { if (status) status.textContent = "GPS não suportado."; return; }
+  coordsRota = []; distanciaKm = 0;
   if (polylineRota) polylineRota.setLatLngs([]);
-  if (marcadorPosicao && mapa) {
-    mapa.removeLayer(marcadorPosicao);
-    marcadorPosicao = null;
-  }
-  if (status) status.textContent = "Buscando sinal de GPS...";
-
-  gpsInterval = setInterval(() => {
-    tempoGpsSeg++;
-    atualizarMetricasGPS();
-  }, 1000);
-
   watchId = navigator.geolocation.watchPosition(
     pos => {
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
-      const precisao = Math.round(pos.coords.accuracy || 0);
-
+      const { latitude: lat, longitude: lng } = pos.coords;
       if (coordsRota.length > 0) {
         const ant = coordsRota[coordsRota.length - 1];
-        const trecho = calcularDistanciaKm(ant[0], ant[1], lat, lng);
-        if (trecho >= 0.003) {
-          distanciaKm += trecho;
-          coordsRota.push([lat, lng]);
-        }
-      } else {
-        coordsRota.push([lat, lng]);
-      }
-
+        const t = calcularDistanciaKm(ant[0], ant[1], lat, lng);
+        if (t >= 0.003) { distanciaKm += t; coordsRota.push([lat, lng]); }
+      } else { coordsRota.push([lat, lng]); }
       if (mapa) {
-        if (!marcadorPosicao) {
-          marcadorPosicao = L.circleMarker([lat, lng], {
-            radius: 7,
-            color: "#ffffff",
-            weight: 2,
-            fillColor: "#0284c7",
-            fillOpacity: 1
-          }).addTo(mapa);
-        } else {
-          marcadorPosicao.setLatLng([lat, lng]);
-        }
+        if (!marcadorPosicao) marcadorPosicao = L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#fc4c02", fillOpacity: 1 }).addTo(mapa);
+        else marcadorPosicao.setLatLng([lat, lng]);
         polylineRota.setLatLngs(coordsRota);
         mapa.setView([lat, lng], 16);
       }
-
-      if (status) status.textContent = `GPS ativo • Precisão: ±${precisao} m (${coordsRota.length} pts)`;
-      atualizarMetricasGPS();
+      if (status) status.textContent = `GPS ativo (${coordsRota.length} pts)`;
     },
-    err => {
-      if (status) {
-        if (err.code === 1) status.textContent = "Permissão de localização negada. Ative no navegador.";
-        else if (err.code === 2) status.textContent = "Sinal de GPS indisponível no momento.";
-        else status.textContent = "Tempo esgotado ao buscar GPS. Tente em área aberta.";
-      }
-    },
+    () => { if (status) status.textContent = "Ative a permissão de localização no navegador."; },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
   );
 }
 
 function simularTreino() {
-  inicializarMapaGPS();
   pararGPS();
-  coordsRota = [[-15.793889, -47.882778]];
-  tempoGpsSeg = 0;
+  coordsRota = [[-15.838, -48.027]];
   distanciaKm = 0;
-  if (polylineRota) polylineRota.setLatLngs(coordsRota);
   const status = document.getElementById("gps-status");
-  if (status) status.textContent = "Simulando treino...";
-
+  if (status) status.textContent = "Simulando percurso...";
   simInterval = setInterval(() => {
-    tempoGpsSeg += 10;
-    const ultimo = coordsRota[coordsRota.length - 1];
-    const novoLat = ultimo[0] + 0.00045;
-    const novoLng = ultimo[1] + 0.00035;
-    distanciaKm += calcularDistanciaKm(ultimo[0], ultimo[1], novoLat, novoLng);
-    coordsRota.push([novoLat, novoLng]);
-    if (polylineRota && mapa) {
-      polylineRota.setLatLngs(coordsRota);
-      mapa.setView([novoLat, novoLng], 15);
-    }
-    atualizarMetricasGPS();
+    if (sessaoPausada) return;
+    const ant = coordsRota[coordsRota.length - 1];
+    const nLat = ant[0] + 0.00045, nLng = ant[1] + 0.00035;
+    distanciaKm += calcularDistanciaKm(ant[0], ant[1], nLat, nLng);
+    coordsRota.push([nLat, nLng]);
+    if (polylineRota && mapa) { polylineRota.setLatLngs(coordsRota); mapa.setView([nLat, nLng], 15); }
   }, 1000);
 }
 
 function pararGPS() {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-  watchId = null;
-  clearInterval(gpsInterval);
-  clearInterval(simInterval);
-  const status = document.getElementById("gps-status");
-  if (status) status.textContent = "Treino pausado / finalizado.";
-}
-
-function salvarTreinoGPS() {
-  const modalidade = document.getElementById("seletor-modalidade")?.value || "Corrida";
-  if (distanciaKm <= 0 && tempoGpsSeg <= 0) {
-    alert("Inicie ou simule um treino antes de salvar.");
-    return;
-  }
-  const historico = JSON.parse(localStorage.getItem("historico_gps") || "[]");
-  historico.unshift({
-    data: new Date().toLocaleDateString("pt-BR"),
-    modalidade,
-    distanciaKm: Number(distanciaKm.toFixed(2)),
-    tempoSeg: tempoGpsSeg
-  });
-  localStorage.setItem("historico_gps", JSON.stringify(historico));
-  alert(`Treino de ${modalidade} salvo!`);
-}
-
-function mostrarHeatmap() {
-  alert("Rota atual destacada no mapa!");
+  watchId = null; clearInterval(simInterval);
 }
 
 function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) ** 2 +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) ** 2;
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 // ==========================================
-// 5. DESEMPENHO, METAS E HISTÓRICO
+// 7. PERFIL E REGISTRO SEMANAL
 // ==========================================
-function salvarMetaMensal() {
-  const val = parseFloat(document.getElementById("meta-mensal-km")?.value) || 100;
-  localStorage.setItem("meta_mensal_km", val);
-  atualizarAbaDesempenho();
-}
+function atualizarPerfil() {
+  const hist = obterHistoricoInicial();
+  const totalKm = hist.reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
+  const elStats = document.getElementById("perfil-stats-resumo");
+  if (elStats) elStats.innerHTML = `<div><strong>${hist.length}</strong><small>Treinos</small></div><div><strong>${totalKm.toFixed(1)} km</strong><small>Distância</small></div>`;
 
-function atualizarAbaDesempenho() {
-  const historico = JSON.parse(localStorage.getItem("historico_gps") || "[]");
-  const meta = parseFloat(localStorage.getItem("meta_mensal_km")) || 100;
-  const totalKm = historico.reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
-  const pct = Math.min(100, Math.round((totalKm / meta) * 100));
-
-  const inputMeta = document.getElementById("meta-mensal-km");
-  if (inputMeta) inputMeta.value = meta;
-
-  const barra = document.getElementById("barra-meta");
-  if (barra) barra.style.width = `${pct}%`;
-
-  const textoMeta = document.getElementById("texto-meta");
-  if (textoMeta) textoMeta.textContent = `${totalKm.toFixed(2)} / ${meta} km (${pct}%)`;
-
-  const resumo = document.getElementById("resumo-estatisticas");
-  if (resumo) {
-    resumo.innerHTML = `
-      <strong>Total de treinos registrados:</strong> ${historico.length}<br>
-      <strong>Distância acumulada:</strong> ${totalKm.toFixed(2)} km
-    `;
+  const dias = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+  const reg = document.getElementById("registro-semanal");
+  if (reg) {
+    reg.innerHTML = dias.map((d, idx) => {
+      const fez = idx < Math.min(7, hist.length);
+      const t = fez ? hist[idx] : null;
+      return `
+        <div class="dia-col">
+          <span>${d}</span>
+          <div class="bolinha-treino ${fez ? "fez" : ""}">${fez ? (t.distanciaKm ? t.distanciaKm + "k" : "✓") : "-"}</div>
+        </div>
+      `;
+    }).join("");
   }
 
-  const listaHist = document.getElementById("lista-historico-gps");
-  if (listaHist) {
-    listaHist.innerHTML = historico.length
-      ? historico.map(t => `
-          <div class="ultimo-treino">
-            <span>${t.data} • <strong>${t.modalidade}</strong></span>
-            <strong>${t.modalidade === "Natação" ? Math.round(t.distanciaKm * 1000) + " m" : t.distanciaKm + " km"}</strong>
-          </div>
-        `).join("")
-      : `<p class="label-suave">Nenhum treino registrado ainda.</p>`;
+  const lista = document.getElementById("lista-historico");
+  if (lista) {
+    lista.innerHTML = hist.map(t => `
+      <div class="ultimo-treino">
+        <span>${t.data} • <strong>${t.modalidade}</strong> ${t.amigos?.length ? `(+${t.amigos.join(", ")})` : ""}</span>
+        <strong>${formatarHMS(t.tempoSeg || 0)}</strong>
+      </div>
+    `).join("");
   }
 }
 
-// ==========================================
-// 6. INICIALIZAÇÃO AUTOMÁTICA
-// ==========================================
 document.addEventListener("DOMContentLoaded", () => {
-  renderizarTreino("peito");
-  atualizarAbaDesempenho();
+  renderizarFeed();
 });

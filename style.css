@@ -1,17 +1,13 @@
-/* ==========================================
-   SPORT PRO FIT — ESTILO COMPLETO (3 COLUNAS)
-   Paleta: Azul Esportivo + Esmeralda + Grafite
-   ========================================== */
 :root {
-  --cor-primaria: #0284c7;
-  --cor-primaria-hover: #0369a1;
-  --cor-destaque: #10b981;
-  --cor-fundo: #f4f7fb;
+  --cor-laranja: #fc4c02;
+  --cor-laranja-claro: #fff1eb;
+  --cor-azul: #0284c7;
+  --cor-verde: #10b981;
+  --cor-fundo: #f4f5f7;
   --cor-card: #ffffff;
-  --cor-texto: #0f172a;
-  --cor-texto-suave: #64748b;
-  --cor-borda: #e5eaf2;
-  --sombra-card: 0 2px 10px rgba(15, 23, 42, 0.04);
+  --cor-texto: #111827;
+  --cor-cinza: #6b7280;
+  --cor-borda: #e5e7eb;
 }
 
 * {
@@ -22,592 +18,254 @@
 }
 
 body {
-  background-color: var(--cor-fundo);
+  background: var(--cor-fundo);
   color: var(--cor-texto);
-  padding-bottom: 40px;
+  padding-bottom: 84px;
 }
 
-/* ==========================================
-   1. BARRA SUPERIOR (TOPBAR)
-   ========================================== */
-.topbar {
-  background: var(--cor-card);
-  border-bottom: 1px solid var(--cor-borda);
+/* TOPBAR */
+.topbar-mobile {
   position: sticky;
   top: 0;
   z-index: 1000;
-}
-
-.topbar-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 20px;
-  height: 62px;
+  background: var(--cor-card);
+  border-bottom: 1px solid var(--cor-borda);
+  height: 56px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+}
+.brand-logo { font-size: 1.15rem; font-weight: 900; letter-spacing: -0.02em; }
+.topbar-icons { display: flex; align-items: center; gap: 10px; }
+.icon-btn { background: transparent; border: none; font-size: 1.2rem; cursor: pointer; position: relative; padding: 4px; }
+.badge-notif {
+  position: absolute; top: -2px; right: -2px; background: #ef4444; color: #fff;
+  font-size: 0.65rem; font-weight: 800; width: 15px; height: 15px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
 }
 
-.brand-logo {
-  font-size: 1.15rem;
-  font-weight: 900;
-  letter-spacing: -0.02em;
-  color: var(--cor-texto);
-  white-space: nowrap;
-}
+/* CONTAINER & TELAS */
+.app-container { max-width: 540px; margin: 0 auto; padding: 12px; }
+.tela { display: none; }
+.tela.ativa { display: block; }
 
-.menu-abas {
+/* SUBTABS DO PAINEL */
+.subtabs {
   display: flex;
-  height: 100%;
-  gap: 8px;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
 }
-
-.menu-abas button {
-  height: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 3px solid transparent;
-  padding: 0 14px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--cor-texto-suave);
-  cursor: pointer;
-}
-
-.menu-abas button.ativa {
-  color: var(--cor-primaria);
-  border-bottom-color: var(--cor-primaria);
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.topbar-search {
+.subtab {
+  background: #fff;
   border: 1px solid var(--cor-borda);
-  background: #f8fafc;
   border-radius: 999px;
   padding: 6px 14px;
-  font-size: 0.84rem;
-  width: 150px;
-  outline: none;
-}
-
-.topbar-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--cor-primaria), var(--cor-destaque));
-  color: #fff;
-  font-size: 0.78rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.topbar-user {
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: var(--cor-texto);
-}
-
-/* ==========================================
-   2. GRADE PRINCIPAL (3 COLUNAS)
-   ========================================== */
-.dashboard-grid {
-  max-width: 1280px;
-  margin: 22px auto 0;
-  padding: 0 20px;
-  display: grid;
-  grid-template-columns: 245px minmax(0, 1fr) 295px;
-  gap: 20px;
-  align-items: start;
-}
-
-.card-painel {
-  background: var(--cor-card);
-  border: 1px solid var(--cor-borda);
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 16px;
-  box-shadow: var(--sombra-card);
-}
-
-.card-header-flex {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.card-header-flex h2 {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
-.dot-sep, .texto-suave, .label-suave {
-  color: var(--cor-texto-suave);
-  font-weight: 500;
-}
-
-.badge-tag {
-  background: #f1f5f9;
-  color: var(--cor-texto);
-  border: 1px solid var(--cor-borda);
-  padding: 4px 10px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.divisor {
-  height: 1px;
-  background: var(--cor-borda);
-  margin: 14px 0;
-}
-
-/* ==========================================
-   3. COLUNA ESQUERDA: PERFIL
-   ========================================== */
-.perfil-topo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.perfil-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--cor-primaria), var(--cor-destaque));
-  color: #fff;
-  font-weight: 900;
-  font-size: 1.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid #e0f2fe;
-}
-
-.perfil-nome { font-size: 1.05rem; font-weight: 800; }
-.perfil-local { font-size: 0.8rem; color: var(--cor-texto-suave); }
-
-.perfil-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--cor-borda);
-  border-bottom: 1px solid var(--cor-borda);
-  padding: 12px 0;
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-.perfil-stats strong { display: block; font-size: 0.96rem; font-weight: 800; }
-.perfil-stats small { font-size: 0.72rem; color: var(--cor-texto-suave); }
-
-.perfil-bloco { margin-top: 10px; }
-.valor-destaque { font-size: 0.9rem; font-weight: 700; color: var(--cor-texto); }
-.perfil-streak { display: flex; align-items: center; justify-content: space-between; }
-.mini-sparkline { width: 72px; height: 28px; }
-
-/* ==========================================
-   4. MÉTRICAS E BOTÕES DE GRUPOS
-   ========================================== */
-.metricas-linha {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.metrica-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.metrica-icone {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #f0f9ff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-}
-
-.metrica-item small { display: block; font-size: 0.74rem; color: var(--cor-texto-suave); }
-.metrica-item strong { font-size: 1.02rem; font-weight: 800; }
-
-.botoes-grupos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.botoes-grupos button {
-  background: #f8fafc;
-  color: var(--cor-texto);
-  border: 1px solid var(--cor-borda);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.botoes-grupos button:hover,
-.botoes-grupos button.ativo {
-  background: var(--cor-primaria);
-  color: #fff;
-  border-color: var(--cor-primaria);
-}
-
-/* ==========================================
-   5. MAPA MUSCULAR SVG (CORREÇÃO DE DESTAQUE)
-   ========================================== */
-.subtitulo-secao {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--cor-texto);
-  margin-bottom: 10px;
-}
-
-.mapa-muscular-pro {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 6px 0;
-}
-
-.svg-mapa-pro {
-  width: 240px;
-  height: auto;
-}
-
-.svg-label {
-  font-size: 10px;
-  font-weight: 700;
-  fill: #475569;
-}
-
-.corpo-base {
-  fill: #e2e8f0;
-  stroke: #94a3b8;
-  stroke-width: 1.3;
-}
-
-svg .musculo {
-  fill: transparent;
-  transition: fill 0.25s ease;
-}
-
-svg .musculo.ativo {
-  fill: #0284c7 !important;
-  opacity: 0.95 !important;
-}
-
-.legenda-mapa {
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--cor-texto-suave);
-  margin-top: 6px;
-  font-weight: 600;
-}
-
-/* ==========================================
-   6. CRONÔMETRO DE DESCANSO HORIZONTAL
-   ========================================== */
-.timer-horizontal {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.timer-esq {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.timer-anel {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: conic-gradient(var(--cor-primaria) 0% 72%, #e2e8f0 72% 100%);
-  position: relative;
-}
-
-.timer-anel::after {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  background: #fff;
-  border-radius: 50%;
-}
-
-#display-timer {
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: var(--cor-texto);
-}
-
-.botoes-timer {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.botoes-timer button {
-  background: #f8fafc;
-  border: 1px solid var(--cor-borda);
-  border-radius: 8px;
-  padding: 6px 12px;
   font-size: 0.82rem;
   font-weight: 700;
+  color: var(--cor-cinza);
   cursor: pointer;
+  white-space: nowrap;
 }
-
-.botoes-timer .btn-parar {
-  background: #fee2e2;
-  color: #b91c1c;
-  border-color: #fecaca;
-}
-
-/* ==========================================
-   7. COLUNA DIREITA: META, ZONAS FC, RAI E HISTÓRICO
-   ========================================== */
-.anel-meta {
-  width: 132px;
-  height: 132px;
-  border-radius: 50%;
-  background: conic-gradient(var(--cor-destaque) 0% 53%, #e2e8f0 53% 100%);
-  margin: 0 auto 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.anel-meta-centro {
-  width: 108px;
-  height: 108px;
-  border-radius: 50%;
-  background: #fff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.anel-meta-centro strong { font-size: 1rem; font-weight: 900; }
-.anel-meta-centro span { font-size: 0.8rem; color: var(--cor-texto-suave); }
-.texto-consistencia { font-size: 0.82rem; color: var(--cor-texto-suave); }
-.texto-consistencia strong { color: var(--cor-destaque); }
-
-.zona-fc { margin-bottom: 10px; }
-.zona-topo {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  margin-bottom: 4px;
-  color: var(--cor-texto-suave);
-}
-.zona-topo strong { color: var(--cor-texto); }
-.zona-barra {
-  height: 6px;
-  background: #f1f5f9;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.zona-barra div { height: 100%; border-radius: 999px; }
-
-.rai-linha, .ultimo-treino {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.84rem;
-  padding: 5px 0;
-  color: var(--cor-texto-suave);
-}
-.rai-linha strong, .ultimo-treino strong { color: var(--cor-texto); }
-
-/* ==========================================
-   8. CARDS DE EXERCÍCIOS E SETA EXPANSÍVEL
-   ========================================== */
-.card-exercicio {
-  background: #f8fafc;
-  border: 1px solid var(--cor-borda);
-  border-radius: 10px;
-  padding: 12px 14px;
-  margin-bottom: 10px;
-}
-
-.card-exercicio h4 { font-size: 0.94rem; margin-bottom: 4px; }
-.card-exercicio p { font-size: 0.82rem; color: var(--cor-texto-suave); margin-bottom: 4px; }
-.card-exercicio .dica {
-  background: #e0f2fe;
-  color: #0369a1;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-}
-
-.controle-carga {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.controle-carga label { font-size: 0.82rem; color: var(--cor-texto); }
-
-.controle-carga input {
-  width: 70px;
-  padding: 5px 8px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  text-align: center;
-  font-weight: 700;
-}
-
-.controle-carga button {
-  background: var(--cor-primaria);
+.subtab.ativa {
+  background: var(--cor-laranja);
   color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-weight: 700;
-  font-size: 0.8rem;
-  cursor: pointer;
+  border-color: var(--cor-laranja);
 }
 
-.msg-salvo {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--cor-destaque);
-}
+/* FEED */
+.secao-topo { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 10px; }
+.secao-titulo { font-size: 0.96rem; font-weight: 800; }
+.link-laranja { background: transparent; border: none; color: var(--cor-laranja); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 
-/* BOTÃO RECOLHÍVEL COM SETA PARA MAIS EXERCÍCIOS */
-.exercicios-extras {
-  margin-top: 10px;
-}
-
-.exercicios-extras summary {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #f0f9ff;
-  color: var(--cor-primaria);
-  border: 1px dashed #7dd3fc;
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.exercicios-extras summary::-webkit-details-marker {
-  display: none;
-}
-
-.exercicios-extras summary:hover {
-  background: #e0f2fe;
-}
-
-.seta-expandir {
-  display: inline-block;
-  font-size: 0.78rem;
-  transition: transform 0.25s ease;
-}
-
-.exercicios-extras[open] .seta-expandir {
-  transform: rotate(180deg);
-}
-
-.lista-extras {
-  margin-top: 10px;
-}
-
-/* ==========================================
-   9. GPS, DESEMPENHO E RESPONSIVO
-   ========================================== */
-#mapa-gps {
-  height: 320px;
-  border-radius: 12px;
-  border: 1px solid var(--cor-borda);
-  margin: 12px 0;
-}
-
-.botoes-gps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-}
-
-.botoes-gps button {
-  background: var(--cor-primaria);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.select-modalidade, .input-clean {
-  padding: 6px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-weight: 700;
-}
-
-.btn-verde {
-  background: var(--cor-destaque);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 7px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.barra-fundo {
-  background: #e2e8f0;
-  border-radius: 999px;
-  height: 10px;
-  overflow: hidden;
-  margin: 10px 0 6px;
-}
-
-.barra-preenchida {
-  background: var(--cor-destaque);
-  height: 100%;
-  width: 0%;
-}
-
-.box-cinza {
-  background: #f8fafc;
-  border: 1px solid var(--cor-borda);
-  border-radius: 10px;
+.sugestao-card {
+  background: var(--cor-card);
+  border-radius: 14px;
   padding: 12px;
-  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
 }
+.sugestao-badge {
+  width: 64px; height: 64px; border-radius: 12px;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sugestao-emoji { font-size: 1.3rem; }
+.sugestao-badge strong { font-size: 0.76rem; }
+.sugestao-texto h3 { font-size: 0.96rem; margin-bottom: 3px; }
+.sugestao-texto p { font-size: 0.8rem; color: var(--cor-cinza); }
+.seta-dir { font-size: 1.4rem; color: var(--cor-cinza); margin-left: auto; }
 
-@media (max-width: 1024px) {
-  .dashboard-grid { grid-template-columns: 1fr; }
-  .topbar-right { display: none; }
+.card-feed {
+  background: var(--cor-card);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
 }
+.feed-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.avatar-mini, .avatar-grande {
+  border-radius: 50%; background: linear-gradient(135deg, var(--cor-laranja), #fb923c);
+  color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.avatar-mini { width: 40px; height: 40px; font-size: 0.88rem; }
+.avatar-grande { width: 54px; height: 54px; font-size: 1.15rem; }
+.feed-nome { font-size: 0.94rem; font-weight: 800; }
+.feed-meta { font-size: 0.78rem; color: var(--cor-cinza); }
+.feed-amigos { font-size: 0.8rem; color: var(--cor-azul); font-weight: 700; margin-bottom: 6px; }
+.feed-titulo { font-size: 1.1rem; font-weight: 900; margin-bottom: 10px; }
+.feed-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.feed-stats small { display: block; font-size: 0.72rem; color: var(--cor-cinza); }
+.feed-stats strong { font-size: 1rem; font-weight: 800; }
+
+/* BARRA DE INTERAÇÃO SOCIAL */
+.feed-acoes {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--cor-borda);
+  padding-top: 8px;
+  margin-top: 6px;
+  gap: 6px;
+}
+.btn-acao-social {
+  flex: 1;
+  background: #f9fafb;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: 6px 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+.btn-acao-social.curtido {
+  background: var(--cor-laranja-claro);
+  color: var(--cor-laranja);
+  border-color: #fdba74;
+}
+.comentarios-box {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--cor-borda);
+  font-size: 0.8rem;
+}
+.comentario-item { padding: 4px 0; }
+.comentario-form { display: flex; gap: 6px; margin-top: 6px; }
+
+/* REGISTRO SEMANAL (BOLINHAS VERDES) */
+.registro-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.dia-col { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--cor-cinza); }
+.bolinha-treino {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #e5e7eb; color: #6b7280;
+  font-size: 0.68rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.bolinha-treino.fez { background: #86efac; color: #14532d; }
+
+/* DESAFIOS */
+.card-desafio {
+  background: var(--cor-card);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+.desafio-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.desafio-selo { background: #ccfbf1; color: #0f766e; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+
+/* TREINO */
+.titulo-pagina { font-size: 1.2rem; font-weight: 900; margin-bottom: 12px; }
+.grid-modalidades { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.card-modalidade {
+  background: var(--cor-card); border: 2px solid var(--cor-borda); border-radius: 12px;
+  padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+}
+.card-modalidade span { font-size: 1.6rem; }
+.card-modalidade.selecionada { border-color: var(--cor-laranja); background: var(--cor-laranja-claro); }
+
+.chips-musculos { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-musculo {
+  background: #f3f4f6; border: 1px solid var(--cor-borda); border-radius: 999px;
+  padding: 7px 14px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+}
+.chip-musculo.ativo { background: var(--cor-azul); color: #fff; border-color: var(--cor-azul); }
+
+.btn-principal-laranja {
+  width: 100%; margin-top: 14px; background: var(--cor-laranja); color: #fff;
+  border: none; border-radius: 12px; padding: 14px; font-size: 1rem; font-weight: 800; cursor: pointer;
+}
+.btn-mini-laranja {
+  background: var(--cor-laranja); color: #fff; border: none; border-radius: 8px;
+  padding: 7px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.btn-secundario-mini {
+  background: #f3f4f6; color: var(--cor-texto); border: 1px solid var(--cor-borda);
+  border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+}
+.input-clean { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.86rem; }
+
+.card-timer-ativo { text-align: center; }
+.badge-ao-vivo { display: inline-block; color: #dc2626; background: #fee2e2; padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; margin-bottom: 6px; }
+.cronometro-grande { font-size: 2.4rem; font-weight: 900; margin: 8px 0 12px; }
+.metricas-cardio { display: flex; justify-content: space-around; margin: 10px 0; }
+.metricas-cardio strong { display: block; font-size: 1.15rem; }
+.metricas-cardio small { color: var(--cor-cinza); font-size: 0.75rem; }
+.acoes-treino { display: flex; gap: 10px; margin-top: 12px; }
+.btn-secundario { flex: 1; background: #f3f4f6; border: 1px solid var(--cor-borda); border-radius: 10px; padding: 12px; font-weight: 700; cursor: pointer; }
+.btn-finalizar { flex: 1; background: #111827; color: #fff; border: none; border-radius: 10px; padding: 12px; font-weight: 800; cursor: pointer; }
+.badge-concluido { display: inline-block; background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+
+/* MAPAS & SVG */
+.mapa-box { height: 240px; border-radius: 12px; border: 1px solid var(--cor-borda); margin: 10px 0; }
+.mapa-muscular-pro { display: flex; justify-content: space-around; align-items: center; gap: 8px; }
+.svg-mapa-pro { width: 48%; max-width: 210px; height: auto; }
+.svg-label { font-size: 10px; font-weight: 700; fill: #475569; }
+.corpo-base { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1.3; }
+svg .musculo { fill: transparent; transition: fill 0.25s ease; }
+svg .musculo.ativo { fill: var(--cor-laranja) !important; opacity: 0.92 !important; }
+
+/* EXERCÍCIOS */
+.card-exercicio { background: #f9fafb; border: 1px solid var(--cor-borda); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.card-exercicio h4 { font-size: 0.9rem; margin-bottom: 2px; }
+.card-exercicio p { font-size: 0.78rem; color: var(--cor-cinza); margin-bottom: 4px; }
+.card-exercicio .dica { background: #e0f2fe; color: #0369a1; padding: 5px 8px; border-radius: 6px; font-size: 0.76rem; }
+.controle-carga { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.controle-carga input { width: 64px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; text-align: center; font-weight: 700; }
+.controle-carga button { background: var(--cor-azul); color: #fff; border: none; border-radius: 6px; padding: 5px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+.exercicios-extras summary {
+  list-style: none; display: flex; justify-content: space-between; background: #fff1eb; color: var(--cor-laranja);
+  border: 1px dashed #fdba74; border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; margin: 6px 0;
+}
+.exercicios-extras summary::-webkit-details-marker { display: none; }
+.exercicios-extras[open] .seta-expandir { transform: rotate(180deg); }
+
+/* OUTROS */
+.texto-cinza { color: var(--cor-cinza); }
+.divisor { height: 1px; background: var(--cor-borda); margin: 10px 0; }
+.perfil-header { display: flex; align-items: center; gap: 12px; }
+.item-grupo, .ultimo-treino { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
+.item-grupo small { display: block; color: var(--cor-cinza); font-size: 0.78rem; }
+.barra-fundo { background: #e5e7eb; border-radius: 999px; height: 10px; overflow: hidden; }
+.barra-preenchida { background: var(--cor-verde); height: 100%; width: 0%; }
+
+/* BARRA INFERIOR FIXA */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; height: 66px; background: var(--cor-card);
+  border-top: 1px solid var(--cor-borda); display: flex; justify-content: space-around; align-items: center; z-index: 1000;
+}
+.nav-item { background: transparent; border: none; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--cor-cinza); font-size: 0.7rem; font-weight: 600; cursor: pointer; }
+.nav-item.ativa { color: var(--cor-laranja); }
+.nav-icon { font-size: 1.25rem; }
+.nav-icon-gravar { font-size: 1.45rem; font-weight: 900; }
+.nav-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--cor-texto); color: #fff; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
