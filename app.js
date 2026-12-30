@@ -11,17 +11,62 @@ const CATEGORIAS_ESPORTES = [
   {
     titulo: "Esportes praticados com os pés",
     itens: [
-      { nome: "Corrida", icone: "footprints", tipo: "gps" },
-      { nome: "Trail run", icone: "mountain", tipo: "gps" },
-      { nome: "Caminhada", icone: "compass", tipo: "gps" },
-      { nome: "Trilha", icone: "trees", tipo: "gps" }
+      {
+        nome: "Corrida", icone: "footprints", tipo: "gps",
+        subtipos: [
+          { nome: "Corrida ao ar livre", tipo: "gps" },
+          { nome: "Corrida em esteira", tipo: "forca" },
+          { nome: "Corrida em pista", tipo: "gps" },
+          { nome: "Tiros / Intervalado", tipo: "gps" },
+          { nome: "Corrida de prova", tipo: "gps" }
+        ]
+      },
+      {
+        nome: "Trail run", icone: "mountain", tipo: "gps",
+        subtipos: [
+          { nome: "Trail run em montanha", tipo: "gps" },
+          { nome: "Trail run em parque/terra", tipo: "gps" }
+        ]
+      },
+      {
+        nome: "Caminhada", icone: "compass", tipo: "gps",
+        subtipos: [
+          { nome: "Caminhada ao ar livre", tipo: "gps" },
+          { nome: "Caminhada em esteira", tipo: "forca" },
+          { nome: "Caminhada com cachorro", tipo: "gps" },
+          { nome: "Caminhada rápida (Power Walk)", tipo: "gps" }
+        ]
+      },
+      {
+        nome: "Trilha", icone: "trees", tipo: "gps",
+        subtipos: [
+          { nome: "Trilha leve", tipo: "gps" },
+          { nome: "Trilha moderada/pesada", tipo: "gps" },
+          { nome: "Trekking com mochila", tipo: "gps" }
+        ]
+      }
     ]
   },
   {
     titulo: "Esportes de ciclismo",
     itens: [
-      { nome: "Pedalada", icone: "bike", tipo: "gps" },
-      { nome: "Pedalada de mountain bike", icone: "mountain-snow", tipo: "gps" },
+      {
+        nome: "Pedalada", icone: "bike", tipo: "gps",
+        subtipos: [
+          { nome: "Pedalada ao ar livre (Estrada)", tipo: "gps" },
+          { nome: "Pedalada urbana", tipo: "gps" },
+          { nome: "Bicicleta ergométrica / Spinning", tipo: "forca" },
+          { nome: "Rolo de treino (Indoor)", tipo: "forca" }
+        ]
+      },
+      {
+        nome: "Pedalada de mountain bike", icone: "mountain-snow", tipo: "gps",
+        subtipos: [
+          { nome: "MTB Trilha (XC)", tipo: "gps" },
+          { nome: "MTB Enduro / Downhill", tipo: "gps" },
+          { nome: "MTB Estradão", tipo: "gps" }
+        ]
+      },
       { nome: "Pedalada em Gravel bike", icone: "route", tipo: "gps" },
       { nome: "Pedalada de bicicleta elétrica", icone: "zap", tipo: "gps" },
       { nome: "Pedalada em mountain bike elétrica", icone: "battery-charging", tipo: "gps" },
@@ -32,10 +77,24 @@ const CATEGORIAS_ESPORTES = [
   {
     titulo: "Musculação",
     itens: [
-      { nome: "Musculação", icone: "dumbbell", tipo: "forca" },
+      {
+        nome: "Musculação", icone: "dumbbell", tipo: "forca",
+        subtipos: [
+          { nome: "Musculação (Hipertrofia)", tipo: "forca" },
+          { nome: "Musculação (Força)", tipo: "forca" },
+          { nome: "Treino Funcional", tipo: "forca" },
+          { nome: "Calistenia / Peso do corpo", tipo: "forca" }
+        ]
+      },
       { nome: "Treino", icone: "activity", tipo: "forca" },
       { nome: "Hybrid Racing", icone: "flame", tipo: "forca", novidade: true },
-      { nome: "Treino HIIT", icone: "timer", tipo: "forca" },
+      {
+        nome: "Treino HIIT", icone: "timer", tipo: "forca",
+        subtipos: [
+          { nome: "HIIT na esteira/bike", tipo: "forca" },
+          { nome: "HIIT em circuito / Tabata", tipo: "forca" }
+        ]
+      },
       { nome: "Crossfit", icone: "zap", tipo: "forca" },
       { nome: "Fisioterapia", icone: "heart-pulse", tipo: "forca" }
     ]
@@ -43,25 +102,43 @@ const CATEGORIAS_ESPORTES = [
   {
     titulo: "Esportes com raquete",
     itens: [
-      { nome: "Tênis", icone: "circle-dot", tipo: "gps" },
+      {
+        nome: "Tênis", icone: "circle-dot", tipo: "gps",
+        subtipos: [
+          { nome: "Tênis (Quadra aberta)", tipo: "gps" },
+          { nome: "Tênis (Quadra coberta)", tipo: "forca" }
+        ]
+      },
       { nome: "Padel", icone: "target", tipo: "gps" },
       { nome: "Pickleball", icone: "disc", tipo: "gps" },
-      { nome: "Raquetebol", icone: "circle", tipo: "gps" },
-      { nome: "Squash", icone: "circle-dashed", tipo: "gps" },
-      { nome: "Badminton", icone: "feather", tipo: "gps" },
-      { nome: "Tênis de mesa", icone: "disc-2", tipo: "gps" }
+      { nome: "Raquetebol", icone: "circle", tipo: "forca" },
+      { nome: "Squash", icone: "circle-dashed", tipo: "forca" },
+      { nome: "Badminton", icone: "feather", tipo: "forca" },
+      { nome: "Tênis de mesa", icone: "disc-2", tipo: "forca" }
     ]
   },
   {
     titulo: "Esportes aquáticos",
     itens: [
-      { nome: "Natação", icone: "waves", tipo: "gps" },
+      {
+        nome: "Natação", icone: "waves", tipo: "gps",
+        subtipos: [
+          { nome: "Natação em piscina", tipo: "forca" },
+          { nome: "Natação em águas abertas", tipo: "gps" }
+        ]
+      },
       { nome: "Surfe", icone: "wind", tipo: "gps" },
       { nome: "Stand Up Paddle", icone: "navigation", tipo: "gps" },
       { nome: "Windsurf", icone: "sailboat", tipo: "gps" },
       { nome: "Kitesurf", icone: "wind", tipo: "gps" },
       { nome: "Caiaque", icone: "ship", tipo: "gps" },
-      { nome: "Remo", icone: "anchor", tipo: "gps" },
+      {
+        nome: "Remo", icone: "anchor", tipo: "gps",
+        subtipos: [
+          { nome: "Remo na água", tipo: "gps" },
+          { nome: "Remo seco (Indoor)", tipo: "forca" }
+        ]
+      },
       { nome: "Canoa", icone: "waves", tipo: "gps" },
       { nome: "Vela", icone: "sailboat", tipo: "gps" }
     ]
@@ -82,9 +159,28 @@ const CATEGORIAS_ESPORTES = [
   {
     titulo: "Esportes coletivos",
     itens: [
-      { nome: "Futebol", icone: "shield", tipo: "gps" },
-      { nome: "Basquete", icone: "dribbble", tipo: "gps" },
-      { nome: "Vôlei", icone: "volleyball", tipo: "gps" },
+      {
+        nome: "Futebol", icone: "shield", tipo: "gps",
+        subtipos: [
+          { nome: "Futebol de campo", tipo: "gps" },
+          { nome: "Futebol society", tipo: "gps" },
+          { nome: "Futsal (Indoor)", tipo: "forca" }
+        ]
+      },
+      {
+        nome: "Basquete", icone: "dribbble", tipo: "gps",
+        subtipos: [
+          { nome: "Basquete ao ar livre", tipo: "gps" },
+          { nome: "Basquete em quadra coberta", tipo: "forca" }
+        ]
+      },
+      {
+        nome: "Vôlei", icone: "volleyball", tipo: "forca",
+        subtipos: [
+          { nome: "Vôlei de quadra", tipo: "forca" },
+          { nome: "Vôlei de praia / Areia", tipo: "gps" }
+        ]
+      },
       { nome: "Críquete", icone: "target", tipo: "gps" }
     ]
   },
@@ -93,7 +189,13 @@ const CATEGORIAS_ESPORTES = [
     itens: [
       { nome: "Patinação inline", icone: "zap", tipo: "gps" },
       { nome: "Esqui de rodas", icone: "route", tipo: "gps" },
-      { nome: "Escalada em rochas", icone: "mountain", tipo: "forca" },
+      {
+        nome: "Escalada em rochas", icone: "mountain", tipo: "forca",
+        subtipos: [
+          { nome: "Escalada indoor / Boulder", tipo: "forca" },
+          { nome: "Escalada ao ar livre", tipo: "gps" }
+        ]
+      },
       { nome: "Elíptico", icone: "refresh-cw", tipo: "forca" },
       { nome: "Simulador de escada", icone: "bar-chart-3", tipo: "forca" },
       { nome: "Ioga", icone: "sparkles", tipo: "forca" },
@@ -105,21 +207,30 @@ const CATEGORIAS_ESPORTES = [
   }
 ];
 
+let categoriaAberta = null;
+
 function isModalidadeForca(nome) {
   for (const cat of CATEGORIAS_ESPORTES) {
-    const achado = cat.itens.find(i => i.nome === nome);
-    if (achado) return achado.tipo === "forca";
+    for (const item of cat.itens) {
+      if (item.nome === nome) return item.tipo === "forca";
+      if (item.subtipos) {
+        const sub = item.subtipos.find(s => s.nome === nome);
+        if (sub) return sub.tipo === "forca";
+      }
+    }
   }
-  return nome === "Musculação";
+  const n = (nome || "").toLowerCase();
+  return n.includes("esteira") || n.includes("indoor") || n.includes("ergométrica") || n.includes("piscina") || n.includes("musculação");
 }
 
 function isModalidadeCiclismo(nome) {
   const n = (nome || "").toLowerCase();
-  return n.includes("pedal") || n.includes("bike") || n.includes("cicl") || n.includes("velomobile");
+  return n.includes("pedal") || n.includes("bike") || n.includes("cicl") || n.includes("velomobile") || n.includes("spinning");
 }
 
 function isModalidadeAutoPause(nome) {
   const n = (nome || "").toLowerCase();
+  if (n.includes("esteira") || n.includes("indoor") || n.includes("ergométrica") || n.includes("spinning") || n.includes("rolo")) return false;
   return n.includes("corrida") || n.includes("trail") || n.includes("caminhada") || n.includes("trilha") || isModalidadeCiclismo(nome);
 }
 
@@ -131,7 +242,11 @@ function renderizarCategoriasModalidades(filtro = "") {
   let html = "";
   CATEGORIAS_ESPORTES.forEach(cat => {
     const filtrados = termo
-      ? cat.itens.filter(i => i.nome.toLowerCase().includes(termo) || cat.titulo.toLowerCase().includes(termo))
+      ? cat.itens.filter(i =>
+          i.nome.toLowerCase().includes(termo) ||
+          cat.titulo.toLowerCase().includes(termo) ||
+          (i.subtipos && i.subtipos.some(s => s.nome.toLowerCase().includes(termo)))
+        )
       : cat.itens;
 
     if (filtrados.length === 0) return;
@@ -139,14 +254,30 @@ function renderizarCategoriasModalidades(filtro = "") {
     html += `<div class="categoria-titulo">${cat.titulo}</div>`;
     html += `<div class="grade-categoria">`;
     html += filtrados.map(item => {
-      const sel = item.nome === modalidadeSelecionada ? "selecionada" : "";
+      const temSub = Array.isArray(item.subtipos) && item.subtipos.length > 0;
+      const aberto = temSub && (categoriaAberta === item.nome || (termo && item.subtipos.some(s => s.nome.toLowerCase().includes(termo))));
+      const selPai = item.nome === modalidadeSelecionada || (temSub && item.subtipos.some(s => s.nome === modalidadeSelecionada));
       const badge = item.novidade ? `<span class="badge-novidade">NOVIDADE</span>` : "";
       const nomeEscapado = item.nome.replace(/'/g, "\\'");
+
+      let subHtml = "";
+      if (aberto) {
+        subHtml = `<div class="subopcoes-lista">` + item.subtipos.map(sub => {
+          const subSel = sub.nome === modalidadeSelecionada ? "selecionada" : "";
+          const subEsc = sub.nome.replace(/'/g, "\\'");
+          return `<button type="button" class="btn-subopcao ${subSel}" onclick="selecionarSubModalidade('${subEsc}')">${sub.nome}</button>`;
+        }).join("") + `</div>`;
+      }
+
       return `
-        <button type="button" class="card-modalidade-compacto ${sel}" onclick="selecionarModalidade('${nomeEscapado}', this)">
-          <span class="icone-mod"><i data-lucide="${item.icone}"></i></span>
-          <strong>${item.nome}${badge}</strong>
-        </button>
+        <div class="card-modalidade-wrap ${aberto ? "aberto" : ""}">
+          <button type="button" class="card-modalidade-compacto ${selPai ? "selecionada" : ""}" onclick="clicarModalidade('${nomeEscapado}', ${temSub})">
+            <span class="icone-mod"><i data-lucide="${item.icone}"></i></span>
+            <strong>${item.nome}${badge}</strong>
+            ${temSub ? `<span class="seta-sub">▼</span>` : ""}
+          </button>
+          ${subHtml}
+        </div>
       `;
     }).join("");
     html += `</div>`;
@@ -154,6 +285,25 @@ function renderizarCategoriasModalidades(filtro = "") {
 
   container.innerHTML = html || `<p class="texto-cinza" style="text-align:center; padding:16px;">Nenhuma modalidade encontrada.</p>`;
   atualizarIcones();
+}
+
+function clicarModalidade(nome, temSub) {
+  if (temSub) {
+    categoriaAberta = categoriaAberta === nome ? null : nome;
+  } else {
+    categoriaAberta = null;
+  }
+  modalidadeSelecionada = nome;
+  const label = document.getElementById("label-modalidade-selecionada");
+  if (label) label.textContent = nome;
+  renderizarCategoriasModalidades(document.getElementById("busca-modalidade")?.value || "");
+}
+
+function selecionarSubModalidade(subNome) {
+  modalidadeSelecionada = subNome;
+  const label = document.getElementById("label-modalidade-selecionada");
+  if (label) label.textContent = subNome;
+  renderizarCategoriasModalidades(document.getElementById("busca-modalidade")?.value || "");
 }
 
 function filtrarModalidades(texto) {
@@ -237,14 +387,6 @@ function desativarWakeLock() {
   } catch (e) {}
 }
 
-function selecionarModalidade(mod, btnEl) {
-  modalidadeSelecionada = mod;
-  document.querySelectorAll(".card-modalidade-compacto").forEach(b => b.classList.remove("selecionada"));
-  if (btnEl) btnEl.classList.add("selecionada");
-  const label = document.getElementById("label-modalidade-selecionada");
-  if (label) label.textContent = mod;
-}
-
 function formatarHMS(seg) {
   const h = String(Math.floor(seg / 3600)).padStart(2, "0");
   const m = String(Math.floor((seg % 3600) / 60)).padStart(2, "0");
@@ -325,6 +467,7 @@ function finalizarSessaoTreino() {
   clearInterval(sessaoInterval);
   pararGPS();
   desativarWakeLock();
+  desconectarSensorCardiaco();
 
   const isForca = isModalidadeForca(modalidadeSelecionada);
   const amigoInput = document.getElementById("input-amigo-treino")?.value.trim();
@@ -356,7 +499,7 @@ function finalizarSessaoTreino() {
   document.getElementById("resumo-tipo").textContent = modalidadeSelecionada;
   document.getElementById("resumo-tempo-dist").textContent = isForca
     ? `Duração: ${formatarHMS(sessaoSegundos)}`
-    : `Duração: ${formatarHMS(sessaoSegundos)} • Distância: ${modalidadeSelecionada === "Natação" ? Math.round(distanciaKm * 1000) + " m" : distanciaKm.toFixed(2) + " km"}`;
+    : `Duração: ${formatarHMS(sessaoSegundos)} • Distância: ${modalidadeSelecionada.includes("Natação") ? Math.round(distanciaKm * 1000) + " m" : distanciaKm.toFixed(2) + " km"}`;
   document.getElementById("resumo-amigos").textContent = amigos.length ? `Marcado com: ${amigos.join(", ")}` : "";
 
   const btnRelive = document.getElementById("btn-resumo-relive");
@@ -415,7 +558,157 @@ function salvarMusculosDoResumo() {
 }
 
 // ==========================================
-// 3. FEED INTERATIVO (SEM DADOS FALSOS, COM EDITAR E EXCLUIR)
+// 3. BLUETOOTH CARDÍACO (BLE) E IMPORTAÇÃO .GPX
+// ==========================================
+let bleDevice = null;
+
+async function conectarSensorCardiaco() {
+  if (!navigator.bluetooth) {
+    alert("Bluetooth Web não suportado neste navegador. Use Chrome ou Edge no Android (ou computador). No iPhone, use a importação de arquivo .GPX.");
+    return;
+  }
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [{ services: ["heart_rate"] }]
+    });
+    bleDevice = device;
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService("heart_rate");
+    const characteristic = await service.getCharacteristic("heart_rate_measurement");
+
+    await characteristic.startNotifications();
+    characteristic.addEventListener("characteristicvaluechanged", event => {
+      const data = event.target.value;
+      const flags = data.getUint8(0);
+      const is16Bit = flags & 0x1;
+      const bpm = is16Bit ? data.getUint16(1, true) : data.getUint8(1);
+      const el = document.getElementById("bpm-ao-vivo");
+      if (el) el.textContent = `${bpm} BPM`;
+    });
+
+    const btnBle = document.getElementById("btn-conectar-ble");
+    if (btnBle) {
+      btnBle.classList.add("btn-ble-conectado");
+      btnBle.innerHTML = `<i data-lucide="bluetooth-connected"></i> ${device.name || "Conectado"}`;
+      atualizarIcones();
+    }
+    alert(`Sensor conectado: ${device.name || "Monitor Cardíaco"}`);
+  } catch (err) {
+    console.log("Conexão Bluetooth cancelada ou falhou:", err);
+  }
+}
+
+function desconectarSensorCardiaco() {
+  try {
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+      bleDevice.gatt.disconnect();
+    }
+  } catch (e) {}
+  bleDevice = null;
+  const el = document.getElementById("bpm-ao-vivo");
+  if (el) el.textContent = "-- BPM";
+  const btnBle = document.getElementById("btn-conectar-ble");
+  if (btnBle) {
+    btnBle.classList.remove("btn-ble-conectado");
+    btnBle.innerHTML = `<i data-lucide="bluetooth"></i> Conectar Sensor`;
+  }
+}
+
+function acionarImportacaoGPX() {
+  const input = document.getElementById("input-importar-gpx");
+  if (input) {
+    input.value = "";
+    input.click();
+  }
+}
+
+function importarArquivoGPX(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const xmlText = e.target.result;
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+      const trkpts = Array.from(xmlDoc.getElementsByTagName("trkpt"));
+
+      if (trkpts.length < 2) {
+        alert("Arquivo GPX inválido ou sem pontos de GPS suficientes.");
+        return;
+      }
+
+      const rota = [];
+      let distTotal = 0;
+      let tInicio = null;
+      let tFim = null;
+
+      trkpts.forEach((pt, idx) => {
+        const lat = parseFloat(pt.getAttribute("lat"));
+        const lon = parseFloat(pt.getAttribute("lon"));
+        if (isNaN(lat) || isNaN(lon)) return;
+
+        if (rota.length > 0) {
+          const ant = rota[rota.length - 1];
+          distTotal += calcularDistanciaKm(ant[0], ant[1], lat, lon);
+        }
+        rota.push([lat, lon]);
+
+        const timeEl = pt.getElementsByTagName("time")[0];
+        if (timeEl && timeEl.textContent) {
+          const ts = Date.parse(timeEl.textContent);
+          if (!isNaN(ts)) {
+            if (idx === 0 || tInicio === null) tInicio = ts;
+            tFim = ts;
+          }
+        }
+      });
+
+      const tempoSeg = (tInicio && tFim && tFim > tInicio)
+        ? Math.round((tFim - tInicio) / 1000)
+        : 0;
+
+      const nomeTrack = xmlDoc.getElementsByTagName("name")[0]?.textContent?.trim();
+      const modalidade = nomeTrack || "Corrida (GPX)";
+      const dataStr = tInicio
+        ? new Date(tInicio).toLocaleDateString("pt-BR")
+        : new Date().toLocaleDateString("pt-BR");
+      const horaStr = tInicio
+        ? new Date(tInicio).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+        : new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+      const hist = obterHistoricoInicial();
+      hist.unshift({
+        id: Date.now(),
+        data: dataStr,
+        hora: horaStr,
+        modalidade,
+        distanciaKm: Number(distTotal.toFixed(2)),
+        tempoSeg,
+        grupos: [],
+        rota,
+        amigos: [],
+        kudos: 0,
+        curtido: false,
+        comentarios: []
+      });
+      localStorage.setItem("historico_gps", JSON.stringify(hist));
+
+      renderizarFeed();
+      atualizarPerfil();
+      atualizarMetaUI();
+      alert(`GPX importado com sucesso! ${distTotal.toFixed(2)} km • ${formatarHMS(tempoSeg)}`);
+      navegar("inicio");
+    } catch (err) {
+      alert("Erro ao ler o arquivo GPX. Verifique se é um arquivo .gpx válido.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ==========================================
+// 4. FEED INTERATIVO (SEM DADOS FALSOS, COM EDITAR E EXCLUIR)
 // ==========================================
 function obterHistoricoInicial() {
   try {
@@ -600,7 +893,7 @@ function compartilharRota(titulo, detalhe) {
 }
 
 // ==========================================
-// 4. DESAFIOS, ROTAS SALVAS E METAS
+// 5. DESAFIOS, ROTAS SALVAS E METAS
 // ==========================================
 const DESAFIOS_PADRAO = [
   { id: "d1", titulo: "Desafio do mês: 10 dias de atividade", desc: "Faça pelo menos 15 min de atividade por dia.", selo: "10x" },
@@ -702,7 +995,7 @@ function atualizarMetaUI() {
 }
 
 // ==========================================
-// 5. EXERCÍCIOS DE MUSCULAÇÃO
+// 6. EXERCÍCIOS DE MUSCULAÇÃO
 // ==========================================
 const BANCO_EXERCICIOS = {
   peito: [
@@ -794,7 +1087,7 @@ function cardExercicioHTML(ex, grupo, i) {
 }
 
 // ==========================================
-// 6. GPS E MAPAS (LEAFLET + AUTO-RETOMAR)
+// 7. GPS E MAPAS (LEAFLET + AUTO-RETOMAR)
 // ==========================================
 let mapa = null;
 let mapaExplorar = null;
@@ -842,7 +1135,7 @@ function atualizarMetricasGPS() {
   const elLabel = document.getElementById("label-ritmo");
   if (!elDist || !elPace) return;
 
-  if (modalidadeSelecionada === "Natação") {
+  if (modalidadeSelecionada.includes("Natação")) {
     const m = Math.round(distanciaKm * 1000);
     elDist.textContent = `${m} m`;
     elLabel.textContent = "Ritmo /100m";
@@ -955,7 +1248,7 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
 }
 
 // ==========================================
-// 7. PERFIL E REGISTRO SEMANAL (COM EDITAR E EXCLUIR)
+// 8. PERFIL E REGISTRO SEMANAL (COM EDITAR E EXCLUIR)
 // ==========================================
 function atualizarPerfil() {
   const hist = obterHistoricoInicial();
@@ -999,7 +1292,7 @@ function atualizarPerfil() {
 }
 
 // ==========================================
-// 8. VÍDEO DO TRAJETO ESTILO RELIVE
+// 9. VÍDEO DO TRAJETO ESTILO RELIVE
 // ==========================================
 let reliveTreinoAtual = null;
 let reliveBgCanvas = null;
@@ -1284,7 +1577,7 @@ function gerarVideoRelive() {
 }
 
 // ==========================================
-// 9. INICIALIZAÇÃO
+// 10. INICIALIZAÇÃO
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   renderizarFeed();

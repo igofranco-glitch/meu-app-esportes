@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sport Pro Fit</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fc4c02" />
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -50,7 +50,7 @@
             </strong>
             <button class="btn-link" onclick="navegar('treino')">Ver todos</button>
           </div>
-          <div class="sugestao-item" onclick="iniciarSugestao('Corrida')">
+          <div class="sugestao-item" onclick="iniciarSugestao('Corrida ao ar livre')">
             <div class="sugestao-icone">
               <i data-lucide="footprints"></i>
             </div>
@@ -176,14 +176,19 @@
 
       <!-- 3.1 ESCOLHA DA MODALIDADE (TODAS AS CATEGORIAS) -->
       <div id="treino-escolha" class="card-branco">
-        <h3>Iniciar Treino</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <h3>Iniciar Treino</h3>
+          <button type="button" class="btn-secundario-mini btn-com-icone" onclick="acionarImportacaoGPX()">
+            <i data-lucide="upload"></i> Importar .GPX
+          </button>
+        </div>
         <p class="texto-cinza" style="font-size:0.85rem; margin-bottom:10px;">
           Escolha a modalidade abaixo para começar a gravar:
         </p>
 
         <div class="campo-busca-wrap">
           <i data-lucide="search" class="icone-busca"></i>
-          <input type="text" id="busca-modalidade" class="input-clean input-com-icone" placeholder="Buscar esporte (ex: Trail, Pedal, Crossfit)..." oninput="filtrarModalidades(this.value)" />
+          <input type="text" id="busca-modalidade" class="input-clean input-com-icone" placeholder="Buscar esporte (ex: Esteira, Trail, Pedal)..." oninput="filtrarModalidades(this.value)" />
         </div>
 
         <div id="lista-categorias-modalidades" class="lista-categorias-scroll"></div>
@@ -200,10 +205,21 @@
 
       <!-- 3.2 TREINO ATIVO -->
       <div id="treino-ativo" class="card-branco" style="display:none;">
-        <div style="text-align:center; margin-bottom:14px;">
+        <div style="text-align:center; margin-bottom:12px;">
           <h3 id="ativo-titulo-tipo">Treino</h3>
           <div id="ativo-cronometro" class="cronometro-grande">00:00:00</div>
           <p id="gps-status" class="texto-cinza" style="font-size:0.82rem; margin-top:4px;"></p>
+        </div>
+
+        <!-- BARRA DO SENSOR CARDÍACO BLUETOOTH -->
+        <div class="barra-bluetooth">
+          <div class="bpm-box">
+            <i data-lucide="heart-pulse" class="icone-bpm"></i>
+            <strong id="bpm-ao-vivo">-- BPM</strong>
+          </div>
+          <button type="button" id="btn-conectar-ble" class="btn-secundario-mini btn-com-icone" onclick="conectarSensorCardiaco()">
+            <i data-lucide="bluetooth"></i> Conectar Sensor
+          </button>
         </div>
 
         <div id="ativo-metricas-gps" class="metricas-gps" style="display:none;">
@@ -314,7 +330,7 @@
     </section>
 
     <!-- ===================================== -->
-    <!-- TELA 5: VOCÊ (PERFIL E HISTÓRICO) -->
+    <!-- TELA 5: VOCÊ (PERFIL, DISPOSITIVOS E HISTÓRICO) -->
     <!-- ===================================== -->
     <section id="tela-voce" class="tela">
       <div class="card-branco" style="text-align:center;">
@@ -322,6 +338,24 @@
         <h3 style="margin-top:8px;">Igo Franco</h3>
         <p class="texto-cinza" style="font-size:0.85rem;">Brasília, DF</p>
         <div id="perfil-stats-resumo" class="perfil-stats" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- CARD DE SENSORES E IMPORTAÇÃO GPX -->
+      <div class="card-branco">
+        <h4 class="titulo-com-icone" style="margin-bottom:8px;">
+          <i data-lucide="watch" class="icone-inline laranja"></i> Relógios e Sensores
+        </h4>
+        <p class="texto-cinza" style="font-size:0.8rem; margin-bottom:10px;">
+          Conecte cintas/relógios Bluetooth (BLE) durante o treino ou importe arquivos <strong>.GPX</strong> do seu smartwatch (Garmin, Amazfit, Polar, Strava, etc.).
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-secundario-mini btn-com-icone" style="flex:1; justify-content:center;" onclick="conectarSensorCardiaco()">
+            <i data-lucide="bluetooth"></i> Testar Bluetooth
+          </button>
+          <button type="button" class="btn-mini-laranja btn-com-icone" style="flex:1; justify-content:center;" onclick="acionarImportacaoGPX()">
+            <i data-lucide="upload"></i> Importar .GPX
+          </button>
+        </div>
       </div>
 
       <div class="card-branco">
@@ -336,6 +370,9 @@
     </section>
 
   </main>
+
+  <!-- INPUT OCULTO PARA IMPORTAÇÃO DE ARQUIVO GPX -->
+  <input type="file" id="input-importar-gpx" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" onchange="importarArquivoGPX(event)" />
 
   <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
@@ -388,6 +425,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

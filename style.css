@@ -30,7 +30,7 @@ body {
   padding-bottom: 84px;
 }
 
-/* PLANO DE FUNDO COM LOGO SUAVE (MARCA D'ÁGUA) */
+/* PLANO DE FUNDO COM LOGO MAIS DESTACADA */
 body::before {
   content: "";
   position: fixed;
@@ -38,8 +38,8 @@ body::before {
   background-image: url("logo.png");
   background-repeat: no-repeat;
   background-position: center center;
-  background-size: 65vw auto;
-  opacity: 0.06;
+  background-size: 72vw auto;
+  opacity: 0.22;
   pointer-events: none;
   z-index: 0;
 }
@@ -78,7 +78,12 @@ body::before {
   justify-content: space-between;
 }
 .logo-area { display: flex; align-items: center; gap: 8px; }
-.logo-topo { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; }
+.logo-topo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 6px;
+}
 .logo-texto { font-size: 1.05rem; font-weight: 900; letter-spacing: -0.02em; }
 .topo-acoes { display: flex; align-items: center; gap: 6px; }
 .btn-icone-topo {
@@ -141,6 +146,32 @@ body::before {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
   overflow-wrap: break-word;
   word-break: break-word;
+}
+
+/* BARRA BLUETOOTH / FREQUÊNCIA CARDÍACA */
+.barra-bluetooth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.bpm-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #dc2626;
+  font-size: 1rem;
+}
+.icone-bpm { width: 22px; height: 22px; }
+.btn-ble-conectado {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  border-color: #86efac !important;
 }
 
 /* SUGESTÃO */
@@ -371,6 +402,13 @@ body::before {
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
+.card-modalidade-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.card-modalidade-wrap.aberto {
+  grid-column: 1 / -1;
+}
 .card-modalidade-compacto {
   background: #f9fafb;
   border: 2px solid var(--cor-borda);
@@ -381,6 +419,7 @@ body::before {
   gap: 8px;
   cursor: pointer;
   text-align: left;
+  width: 100%;
   transition: all 0.15s ease;
 }
 .card-modalidade-compacto span.icone-mod {
@@ -410,6 +449,41 @@ body::before {
   background: var(--cor-laranja-claro);
 }
 .card-modalidade-compacto.selecionada span.icone-mod {
+  background: var(--cor-laranja);
+  color: #ffffff;
+  border-color: var(--cor-laranja);
+}
+.seta-sub {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--cor-cinza);
+  transition: transform 0.2s ease;
+}
+.card-modalidade-wrap.aberto .seta-sub {
+  transform: rotate(180deg);
+  color: var(--cor-laranja);
+}
+.subopcoes-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px;
+  background: #ffffff;
+  border: 1px solid #fdba74;
+  border-radius: 10px;
+}
+.btn-subopcao {
+  background: #fff1eb;
+  color: #111827;
+  border: 1px solid #fdba74;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-subopcao.selecionada {
   background: var(--cor-laranja);
   color: #ffffff;
   border-color: var(--cor-laranja);
