@@ -1,4 +1,160 @@
 // ==========================================
+// 0. TODAS AS CATEGORIAS E MODALIDADES
+// ==========================================
+const CATEGORIAS_ESPORTES = [
+  {
+    titulo: "Esportes praticados com os pés",
+    itens: [
+      { nome: "Corrida", icone: "🏃", tipo: "gps" },
+      { nome: "Trail run", icone: "⛰️", tipo: "gps" },
+      { nome: "Caminhada", icone: "🚶", tipo: "gps" },
+      { nome: "Trilha", icone: "🥾", tipo: "gps" },
+      { nome: "Cadeira de rodas", icone: "🦽", tipo: "gps" }
+    ]
+  },
+  {
+    titulo: "Esportes de ciclismo",
+    itens: [
+      { nome: "Pedalada", icone: "🚴", tipo: "gps" },
+      { nome: "Pedalada de mountain bike", icone: "🚵", tipo: "gps" },
+      { nome: "Pedalada em Gravel bike", icone: "🚲", tipo: "gps" },
+      { nome: "Pedalada de bicicleta elétrica", icone: "⚡", tipo: "gps" },
+      { nome: "Pedalada em mountain bike elétrica", icone: "🔋", tipo: "gps" },
+      { nome: "Handbike", icone: "♿", tipo: "gps" },
+      { nome: "Velomobile", icone: "🏎️", tipo: "gps" }
+    ]
+  },
+  {
+    titulo: "Musculação",
+    itens: [
+      { nome: "Musculação", icone: "🏋️", tipo: "forca" },
+      { nome: "Treino", icone: "💪", tipo: "forca" },
+      { nome: "Hybrid Racing", icone: "🔥", tipo: "forca", novidade: true },
+      { nome: "Treino HIIT", icone: "⏱️", tipo: "forca" },
+      { nome: "Crossfit", icone: "🤸", tipo: "forca" },
+      { nome: "Fisioterapia", icone: "🩺", tipo: "forca" }
+    ]
+  },
+  {
+    titulo: "Esportes com raquete",
+    itens: [
+      { nome: "Tênis", icone: "🎾", tipo: "gps" },
+      { nome: "Padel", icone: "🎾", tipo: "gps" },
+      { nome: "Pickleball", icone: "🏓", tipo: "gps" },
+      { nome: "Raquetebol", icone: "🎾", tipo: "gps" },
+      { nome: "Squash", icone: "🎾", tipo: "gps" },
+      { nome: "Badminton", icone: "🏸", tipo: "gps" },
+      { nome: "Tênis de mesa", icone: "🏓", tipo: "gps" }
+    ]
+  },
+  {
+    titulo: "Esportes aquáticos",
+    itens: [
+      { nome: "Natação", icone: "🏊", tipo: "gps" },
+      { nome: "Surfe", icone: "🏄", tipo: "gps" },
+      { nome: "Stand Up Paddle", icone: "🧍", tipo: "gps" },
+      { nome: "Windsurf", icone: "⛵", tipo: "gps" },
+      { nome: "Kitesurf", icone: "🪁", tipo: "gps" },
+      { nome: "Caiaque", icone: "🛶", tipo: "gps" },
+      { nome: "Remo", icone: "🚣", tipo: "gps" },
+      { nome: "Canoa", icone: "🛶", tipo: "gps" },
+      { nome: "Vela", icone: "⛵", tipo: "gps" }
+    ]
+  },
+  {
+    titulo: "Esportes de inverno",
+    itens: [
+      { nome: "Patinação no gelo", icone: "⛸️", tipo: "gps" },
+      { nome: "Esqui alpino", icone: "⛷️", tipo: "gps" },
+      { nome: "Esqui nórdico", icone: "🎿", tipo: "gps" },
+      { nome: "Esqui nórdico no estilo patinação", icone: "🎿", tipo: "gps" },
+      { nome: "Esqui nórdico clássico", icone: "🎿", tipo: "gps" },
+      { nome: "Esqui fora de pista", icone: "🎿", tipo: "gps" },
+      { nome: "Snowboard", icone: "🏂", tipo: "gps" },
+      { nome: "Raquete de neve", icone: "❄️", tipo: "gps" }
+    ]
+  },
+  {
+    titulo: "Esportes coletivos",
+    itens: [
+      { nome: "Futebol", icone: "⚽", tipo: "gps" },
+      { nome: "Basquete", icone: "🏀", tipo: "gps" },
+      { nome: "Vôlei", icone: "🏐", tipo: "gps" },
+      { nome: "Críquete", icone: "🏏", tipo: "gps" }
+    ]
+  },
+  {
+    titulo: "Outros esportes",
+    itens: [
+      { nome: "Patinação inline", icone: "🛼", tipo: "gps" },
+      { nome: "Esqui de rodas", icone: "🎿", tipo: "gps" },
+      { nome: "Escalada em rochas", icone: "🧗", tipo: "forca" },
+      { nome: "Elíptico", icone: "🔄", tipo: "forca" },
+      { nome: "Simulador de escada", icone: "🪜", tipo: "forca" },
+      { nome: "Ioga", icone: "🧘", tipo: "forca" },
+      { nome: "Dança", icone: "💃", tipo: "forca" },
+      { nome: "Skate", icone: "🛹", tipo: "gps" },
+      { nome: "Golfe", icone: "⛳", tipo: "gps" },
+      { nome: "Pilates", icone: "🧘", tipo: "forca" }
+    ]
+  }
+];
+
+function isModalidadeForca(nome) {
+  for (const cat of CATEGORIAS_ESPORTES) {
+    const achado = cat.itens.find(i => i.nome === nome);
+    if (achado) return achado.tipo === "forca";
+  }
+  return nome === "Musculação";
+}
+
+function isModalidadeCiclismo(nome) {
+  const n = (nome || "").toLowerCase();
+  return n.includes("pedal") || n.includes("bike") || n.includes("cicl") || n.includes("velomobile");
+}
+
+function isModalidadeAutoPause(nome) {
+  const n = (nome || "").toLowerCase();
+  return n.includes("corrida") || n.includes("trail") || n.includes("caminhada") || n.includes("trilha") || isModalidadeCiclismo(nome);
+}
+
+function renderizarCategoriasModalidades(filtro = "") {
+  const container = document.getElementById("lista-categorias-modalidades");
+  if (!container) return;
+  const termo = filtro.trim().toLowerCase();
+
+  let html = "";
+  CATEGORIAS_ESPORTES.forEach(cat => {
+    const filtrados = termo
+      ? cat.itens.filter(i => i.nome.toLowerCase().includes(termo) || cat.titulo.toLowerCase().includes(termo))
+      : cat.itens;
+
+    if (filtrados.length === 0) return;
+
+    html += `<div class="categoria-titulo">${cat.titulo}</div>`;
+    html += `<div class="grade-categoria">`;
+    html += filtrados.map(item => {
+      const sel = item.nome === modalidadeSelecionada ? "selecionada" : "";
+      const badge = item.novidade ? `<span class="badge-novidade">NOVIDADE</span>` : "";
+      const nomeEscapado = item.nome.replace(/'/g, "\\'");
+      return `
+        <button type="button" class="card-modalidade-compacto ${sel}" onclick="selecionarModalidade('${nomeEscapado}', this)">
+          <span class="icone-mod">${item.icone}</span>
+          <strong>${item.nome}${badge}</strong>
+        </button>
+      `;
+    }).join("");
+    html += `</div>`;
+  });
+
+  container.innerHTML = html || `<p class="texto-cinza" style="text-align:center; padding:16px;">Nenhuma modalidade encontrada.</p>`;
+}
+
+function filtrarModalidades(texto) {
+  renderizarCategoriasModalidades(texto);
+}
+
+// ==========================================
 // 1. NAVEGAÇÃO PRINCIPAL E SUBTABS
 // ==========================================
 function navegar(tela) {
@@ -14,6 +170,7 @@ function navegar(tela) {
   if (tela === "desafios") renderizarDesafios();
   if (tela === "voce") atualizarPerfil();
   if (tela === "inicio") renderizarFeed();
+  if (tela === "treino") renderizarCategoriasModalidades(document.getElementById("busca-modalidade")?.value || "");
 }
 
 function filtrarPainel(aba, btn) {
@@ -36,9 +193,10 @@ function voltarParaInicio() {
 }
 
 function iniciarSugestao(modalidade) {
+  modalidadeSelecionada = modalidade;
   navegar("treino");
-  const btn = document.querySelector(`.card-modalidade[data-mod="${modalidade}"]`);
-  if (btn) selecionarModalidade(modalidade, btn);
+  const label = document.getElementById("label-modalidade-selecionada");
+  if (label) label.textContent = modalidade;
 }
 
 // ==========================================
@@ -73,20 +231,10 @@ function desativarWakeLock() {
 
 function selecionarModalidade(mod, btnEl) {
   modalidadeSelecionada = mod;
-  document.querySelectorAll(".card-modalidade").forEach(b => b.classList.remove("selecionada"));
+  document.querySelectorAll(".card-modalidade-compacto").forEach(b => b.classList.remove("selecionada"));
   if (btnEl) btnEl.classList.add("selecionada");
-  const boxMusc = document.getElementById("box-escolha-musculos");
-  if (boxMusc) boxMusc.style.display = "none";
-}
-
-function toggleChipMusculo(chip) {
-  const grupo = chip.getAttribute("data-grupo");
-  chip.classList.toggle("ativo");
-  if (chip.classList.contains("ativo")) {
-    if (!gruposSelecionados.includes(grupo)) gruposSelecionados.push(grupo);
-  } else {
-    gruposSelecionados = gruposSelecionados.filter(g => g !== grupo);
-  }
+  const label = document.getElementById("label-modalidade-selecionada");
+  if (label) label.textContent = mod;
 }
 
 function formatarHMS(seg) {
@@ -115,10 +263,9 @@ function iniciarSessaoTreino() {
   ativarWakeLock();
 
   sessaoInterval = setInterval(() => {
-    const isCorridaOuCiclismo =
-      modalidadeSelecionada === "Corrida" || modalidadeSelecionada === "Ciclismo";
+    const usaAutoPause = isModalidadeAutoPause(modalidadeSelecionada);
 
-    if (isCorridaOuCiclismo && !sessaoPausada && coordsRota.length > 0) {
+    if (usaAutoPause && !sessaoPausada && coordsRota.length > 0) {
       const paradoSeg = (Date.now() - ultimoMovimentoMs) / 1000;
       const statusEl = document.getElementById("gps-status");
       if (paradoSeg >= 15 && !autoPausado) {
@@ -134,12 +281,12 @@ function iniciarSessaoTreino() {
     }
   }, 1000);
 
-  const isMusc = modalidadeSelecionada === "Musculação";
-  document.getElementById("ativo-lista-exercicios-box").style.display = isMusc ? "block" : "none";
-  document.getElementById("ativo-metricas-gps").style.display = isMusc ? "none" : "flex";
-  document.getElementById("ativo-mapa-container").style.display = isMusc ? "none" : "block";
+  const isForca = isModalidadeForca(modalidadeSelecionada);
+  document.getElementById("ativo-lista-exercicios-box").style.display = isForca ? "block" : "none";
+  document.getElementById("ativo-metricas-gps").style.display = isForca ? "none" : "flex";
+  document.getElementById("ativo-mapa-container").style.display = isForca ? "none" : "block";
 
-  if (isMusc) {
+  if (isForca) {
     renderizarExerciciosSessao(["peito", "costas", "biceps", "triceps", "ombros", "pernas", "core"]);
   } else {
     setTimeout(() => {
@@ -163,7 +310,7 @@ function finalizarSessaoTreino() {
   pararGPS();
   desativarWakeLock();
 
-  const isMusc = modalidadeSelecionada === "Musculação";
+  const isForca = isModalidadeForca(modalidadeSelecionada);
   const amigoInput = document.getElementById("input-amigo-treino")?.value.trim();
   const amigos = amigoInput ? [amigoInput] : [];
   ultimoTreinoId = Date.now();
@@ -174,10 +321,10 @@ function finalizarSessaoTreino() {
     data: new Date().toLocaleDateString("pt-BR"),
     hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
     modalidade: modalidadeSelecionada,
-    distanciaKm: isMusc ? 0 : Number(distanciaKm.toFixed(2)),
+    distanciaKm: isForca ? 0 : Number(distanciaKm.toFixed(2)),
     tempoSeg: sessaoSegundos,
     grupos: [],
-    rota: isMusc ? [] : [...coordsRota],
+    rota: isForca ? [] : [...coordsRota],
     amigos,
     kudos: 0,
     curtido: false,
@@ -191,23 +338,23 @@ function finalizarSessaoTreino() {
   document.getElementById("treino-ativo").style.display = "none";
   document.getElementById("treino-resumo").style.display = "block";
   document.getElementById("resumo-tipo").textContent = modalidadeSelecionada;
-  document.getElementById("resumo-tempo-dist").textContent = isMusc
+  document.getElementById("resumo-tempo-dist").textContent = isForca
     ? `Duração: ${formatarHMS(sessaoSegundos)}`
     : `Duração: ${formatarHMS(sessaoSegundos)} • Distância: ${modalidadeSelecionada === "Natação" ? Math.round(distanciaKm * 1000) + " m" : distanciaKm.toFixed(2) + " km"}`;
   document.getElementById("resumo-amigos").textContent = amigos.length ? `👥 Marcado com: ${amigos.join(", ")}` : "";
 
   const btnRelive = document.getElementById("btn-resumo-relive");
-  if (btnRelive) btnRelive.style.display = isMusc ? "none" : "inline-block";
+  if (btnRelive) btnRelive.style.display = isForca ? "none" : "inline-block";
 
   const boxResumoMapa = document.getElementById("resumo-mapa-muscular");
   const seletorResumo = document.getElementById("resumo-seletor-musculos");
-  if (isMusc) {
+  if (isForca) {
     if (boxResumoMapa) boxResumoMapa.style.display = "block";
     if (seletorResumo) seletorResumo.style.display = "block";
     document.querySelectorAll("#chips-resumo-musculos .chip-musculo").forEach(c => c.classList.remove("ativo"));
     document.querySelectorAll("#resumo-mapa-muscular svg .musculo").forEach(el => el.classList.remove("ativo"));
     const legenda = document.getElementById("resumo-legenda-musculos");
-    if (legenda) legenda.textContent = "Selecione os músculos trabalhados abaixo e toque em Salvar.";
+    if (legenda) legenda.textContent = "Selecione os músculos trabalhados abaixo (opcional) e toque em Salvar.";
   } else {
     if (boxResumoMapa) boxResumoMapa.style.display = "none";
     if (seletorResumo) seletorResumo.style.display = "none";
@@ -279,11 +426,11 @@ function editarTreino(id) {
   const item = hist.find(t => t.id === id);
   if (!item) return;
 
-  const novaMod = prompt("Modalidade (Musculação, Corrida, Ciclismo, Natação):", item.modalidade || "Corrida");
+  const novaMod = prompt("Modalidade:", item.modalidade || "Corrida");
   if (novaMod === null) return;
   item.modalidade = novaMod.trim() || item.modalidade;
 
-  if (item.modalidade !== "Musculação") {
+  if (!isModalidadeForca(item.modalidade)) {
     const novaDist = prompt("Distância (em km):", String(item.distanciaKm ?? 0));
     if (novaDist !== null) {
       const num = parseFloat(novaDist.replace(",", "."));
@@ -327,16 +474,16 @@ function renderizarFeed() {
   }
 
   feed.innerHTML = hist.map(t => {
-    const isMusc = t.modalidade === "Musculação";
+    const isForca = isModalidadeForca(t.modalidade);
     const amigosHtml = (t.amigos && t.amigos.length)
       ? `<div class="feed-amigos">👥 Treinou com ${t.amigos.join(", ")}</div>`
       : "";
-    const titulo = isMusc ? "Treino de Musculação" : `Treino de ${t.modalidade}`;
-    const labelStat1 = isMusc ? "Músculos" : "Distância";
-    const valorStat1 = isMusc ? `${(t.grupos?.length || 0)} grp` : `${t.distanciaKm} km`;
+    const titulo = `Treino de ${t.modalidade}`;
+    const labelStat1 = isForca ? "Músculos" : "Distância";
+    const valorStat1 = isForca ? `${(t.grupos?.length || 0)} grp` : `${t.distanciaKm} km`;
     const classeCurtido = t.curtido ? "curtido" : "";
     const textoCurtido = t.curtido ? "Curtido" : "Kudos";
-    const btnVideo = isMusc
+    const btnVideo = isForca
       ? ""
       : `<button class="btn-acao-social" onclick="abrirModalRelive(${t.id})">🎬 Vídeo</button>`;
     const detalheShare = t.distanciaKm ? `${t.distanciaKm} km` : formatarHMS(t.tempoSeg || 0);
@@ -370,7 +517,7 @@ function renderizarFeed() {
           <button class="btn-acao-social ${classeCurtido}" onclick="darKudos(${t.id})">👍 ${textoCurtido}</button>
           <button class="btn-acao-social" onclick="marcarAmigoNoTreino(${t.id})">➕ Amigo</button>
           ${btnVideo}
-          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade}', '${detalheShare}')">🔗 Enviar</button>
+          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${detalheShare}')">🔗 Enviar</button>
         </div>
         <div class="comentarios-box">
           ${comentariosHtml}
@@ -478,7 +625,7 @@ function renderizarRotasSalvas() {
           <div><strong>${t.modalidade} (${t.data})</strong><small>${t.distanciaKm} km • ${formatarHMS(t.tempoSeg || 0)}</small></div>
           <div style="display:flex; gap:6px;">
             <button class="btn-secundario-mini" onclick="abrirModalRelive(${t.id})">🎬</button>
-            <button class="btn-secundario-mini" onclick="compartilharRota('${t.modalidade}', '${t.distanciaKm} km')">Enviar</button>
+            <button class="btn-secundario-mini" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${t.distanciaKm} km')">Enviar</button>
           </div>
         </div>
       `).join("")
@@ -680,8 +827,9 @@ function atualizarMetricasGPS() {
     elPace.textContent = `${Math.floor(p / 60)}:${String(p % 60).padStart(2, "0")}`;
   } else {
     elDist.textContent = `${distanciaKm.toFixed(2)} km`;
-    elLabel.textContent = modalidadeSelecionada === "Ciclismo" ? "Vel. Méd" : "Pace";
-    if (modalidadeSelecionada === "Ciclismo") {
+    const isBike = isModalidadeCiclismo(modalidadeSelecionada);
+    elLabel.textContent = isBike ? "Vel. Méd" : "Pace";
+    if (isBike) {
       const v = sessaoSegundos > 0 ? (distanciaKm / (sessaoSegundos / 3600)) : 0;
       elPace.textContent = `${v.toFixed(1)} km/h`;
     } else {
@@ -1115,4 +1263,5 @@ function gerarVideoRelive() {
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   renderizarFeed();
+  renderizarCategoriasModalidades();
 });

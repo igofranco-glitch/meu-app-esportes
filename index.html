@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sport Pro Fit</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fc4c02" />
 </head>
@@ -162,36 +162,28 @@
     <!-- ===================================== -->
     <section id="tela-treino" class="tela">
 
-      <!-- 3.1 ESCOLHA DA MODALIDADE -->
+      <!-- 3.1 ESCOLHA DA MODALIDADE (TODAS AS CATEGORIAS) -->
       <div id="treino-escolha" class="card-branco">
         <h3>Iniciar Treino</h3>
-        <p class="texto-cinza" style="font-size:0.85rem; margin-bottom:12px;">Escolha a modalidade para começar a gravar:</p>
+        <p class="texto-cinza" style="font-size:0.85rem; margin-bottom:10px;">
+          Escolha a modalidade abaixo para começar a gravar:
+        </p>
 
-        <div class="grade-modalidades">
-          <button class="card-modalidade selecionada" data-mod="Musculação" onclick="selecionarModalidade('Musculação', this)">
-            <span>🏋️</span>
-            <strong>Musculação</strong>
-          </button>
-          <button class="card-modalidade" data-mod="Corrida" onclick="selecionarModalidade('Corrida', this)">
-            <span>🏃</span>
-            <strong>Corrida</strong>
-          </button>
-          <button class="card-modalidade" data-mod="Ciclismo" onclick="selecionarModalidade('Ciclismo', this)">
-            <span>🚴</span>
-            <strong>Ciclismo</strong>
-          </button>
-          <button class="card-modalidade" data-mod="Natação" onclick="selecionarModalidade('Natação', this)">
-            <span>🏊</span>
-            <strong>Natação</strong>
+        <!-- Barra de busca rápida -->
+        <input type="text" id="busca-modalidade" class="input-clean" style="width:100%; margin-bottom:12px;" placeholder="🔍 Buscar esporte (ex: Trail, Pedal, Crossfit)..." oninput="filtrarModalidades(this.value)" />
+
+        <!-- Contêiner onde o app.js renderiza as 8 categorias -->
+        <div id="lista-categorias-modalidades" class="lista-categorias-scroll"></div>
+
+        <!-- Barra fixa da modalidade selecionada -->
+        <div class="barra-iniciar-treino">
+          <div style="font-size:0.85rem;">
+            Selecionado: <strong id="label-modalidade-selecionada" style="color:var(--cor-laranja);">Musculação</strong>
+          </div>
+          <button class="btn-principal-laranja" style="margin-top:8px;" onclick="iniciarSessaoTreino()">
+            ▶ Iniciar Gravação
           </button>
         </div>
-
-        <!-- Mantido oculto por padrão: a escolha de músculos agora é na hora de salvar -->
-        <div id="box-escolha-musculos" style="display:none; margin-top:12px;"></div>
-
-        <button class="btn-principal-laranja" style="margin-top:16px;" onclick="iniciarSessaoTreino()">
-          ▶ Iniciar Gravação
-        </button>
       </div>
 
       <!-- 3.2 TREINO ATIVO -->
@@ -227,7 +219,7 @@
 
         <div style="margin-bottom:12px;">
           <label for="input-amigo-treino" style="font-size:0.8rem; display:block; margin-bottom:4px;">Treinou com alguém? (opcional)</label>
-          <input type="text" id="input-amigo-treino" class="input-clean" style="width:100%;" placeholder="Ex.: Alexandre Sena" />
+          <input type="text" id="input-amigo-treino" class="input-clean" style="width:100%;" placeholder="Digite o nome do atleta (se houver)" />
         </div>
 
         <div style="display:flex; gap:10px;">
@@ -246,25 +238,17 @@
         <!-- Mapa Muscular + Seletor na hora de salvar -->
         <div id="resumo-mapa-muscular" style="display:none; margin:14px 0;">
           <svg viewBox="0 0 220 220" width="180" height="180" style="margin:0 auto; display:block;">
-            <!-- Cabeça -->
             <circle cx="110" cy="24" r="14" fill="#cbd5e1" />
-            <!-- Tronco / Core -->
             <rect x="88" y="88" width="44" height="44" rx="6" class="musculo musc-core" fill="#cbd5e1" />
-            <!-- Peito -->
             <rect x="82" y="48" width="26" height="24" rx="5" class="musculo musc-peito" fill="#cbd5e1" />
             <rect x="112" y="48" width="26" height="24" rx="5" class="musculo musc-peito" fill="#cbd5e1" />
-            <!-- Costas (faixa lateral simbólica) -->
             <rect x="82" y="74" width="56" height="12" rx="4" class="musculo musc-costas" fill="#cbd5e1" />
-            <!-- Ombros -->
             <circle cx="72" cy="54" r="10" class="musculo musc-ombros" fill="#cbd5e1" />
             <circle cx="148" cy="54" r="10" class="musculo musc-ombros" fill="#cbd5e1" />
-            <!-- Bíceps -->
             <rect x="58" y="66" width="14" height="26" rx="6" class="musculo musc-biceps" fill="#cbd5e1" />
             <rect x="148" y="66" width="14" height="26" rx="6" class="musculo musc-biceps" fill="#cbd5e1" />
-            <!-- Tríceps -->
             <rect x="54" y="94" width="12" height="24" rx="5" class="musculo musc-triceps" fill="#cbd5e1" />
             <rect x="154" y="94" width="12" height="24" rx="5" class="musculo musc-triceps" fill="#cbd5e1" />
-            <!-- Pernas -->
             <rect x="88" y="136" width="18" height="62" rx="8" class="musculo musc-pernas" fill="#cbd5e1" />
             <rect x="114" y="136" width="18" height="62" rx="8" class="musculo musc-pernas" fill="#cbd5e1" />
           </svg>
@@ -272,7 +256,7 @@
         </div>
 
         <div id="resumo-seletor-musculos" style="display:none; margin:12px 0; text-align:left;">
-          <p style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Marque os músculos trabalhados hoje:</p>
+          <p style="font-size:0.85rem; font-weight:600; margin-bottom:6px;">Marque os músculos trabalhados hoje (opcional):</p>
           <div id="chips-resumo-musculos" style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" class="chip-musculo" data-grupo="peito" onclick="toggleChipResumo(this)">Peito</button>
             <button type="button" class="chip-musculo" data-grupo="costas" onclick="toggleChipResumo(this)">Costas</button>
@@ -380,6 +364,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
