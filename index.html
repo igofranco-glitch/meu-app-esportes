@@ -5,20 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sport Pro Fit</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fc4c02" />
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
   <!-- CABEÇALHO SUPERIOR -->
   <header class="topo-app">
     <div class="logo-area">
+      <img src="logo.png" alt="Logo Sport Pro Fit" class="logo-topo" onerror="this.style.display='none'" />
       <span class="logo-texto">SPORT PRO FIT</span>
     </div>
     <div class="topo-acoes">
-      <button class="btn-icone-topo" onclick="navegar('desafios')" title="Desafios">🏆</button>
-      <button class="btn-icone-topo" onclick="navegar('voce')" title="Perfil">👤</button>
+      <button class="btn-icone-topo" onclick="navegar('desafios')" title="Desafios">
+        <i data-lucide="trophy"></i>
+      </button>
+      <button class="btn-icone-topo" onclick="navegar('voce')" title="Perfil">
+        <i data-lucide="user"></i>
+      </button>
     </div>
   </header>
 
@@ -39,11 +45,15 @@
       <div id="painel-feed">
         <div class="card-branco sugestao-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:0.9rem;">⚡ Sugestão de treino</strong>
+            <strong class="titulo-com-icone">
+              <i data-lucide="zap" class="icone-inline laranja"></i> Sugestão de treino
+            </strong>
             <button class="btn-link" onclick="navegar('treino')">Ver todos</button>
           </div>
           <div class="sugestao-item" onclick="iniciarSugestao('Corrida')">
-            <div class="sugestao-icone">🏃</div>
+            <div class="sugestao-icone">
+              <i data-lucide="footprints"></i>
+            </div>
             <div>
               <strong>Corrida Longa (10–12 km)</strong>
               <small class="texto-cinza">Mantenha um ritmo constante e confortável entre 7:00–7:15/km.</small>
@@ -132,7 +142,9 @@
       <div class="card-branco">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <div>
-            <h3>🗺️ Explorar Mapas</h3>
+            <h3 class="titulo-com-icone">
+              <i data-lucide="map" class="icone-inline laranja"></i> Explorar Mapas
+            </h3>
             <small class="texto-cinza">Rotas populares perto de você • Brasília, DF</small>
           </div>
           <button class="btn-mini-laranja" onclick="compartilharRota('Explorar Mapas', 'Brasília, DF')">Compartilhar</button>
@@ -169,19 +181,19 @@
           Escolha a modalidade abaixo para começar a gravar:
         </p>
 
-        <!-- Barra de busca rápida -->
-        <input type="text" id="busca-modalidade" class="input-clean" style="width:100%; margin-bottom:12px;" placeholder="🔍 Buscar esporte (ex: Trail, Pedal, Crossfit)..." oninput="filtrarModalidades(this.value)" />
+        <div class="campo-busca-wrap">
+          <i data-lucide="search" class="icone-busca"></i>
+          <input type="text" id="busca-modalidade" class="input-clean input-com-icone" placeholder="Buscar esporte (ex: Trail, Pedal, Crossfit)..." oninput="filtrarModalidades(this.value)" />
+        </div>
 
-        <!-- Contêiner onde o app.js renderiza as 8 categorias -->
         <div id="lista-categorias-modalidades" class="lista-categorias-scroll"></div>
 
-        <!-- Barra fixa da modalidade selecionada -->
         <div class="barra-iniciar-treino">
           <div style="font-size:0.85rem;">
             Selecionado: <strong id="label-modalidade-selecionada" style="color:var(--cor-laranja);">Musculação</strong>
           </div>
-          <button class="btn-principal-laranja" style="margin-top:8px;" onclick="iniciarSessaoTreino()">
-            ▶ Iniciar Gravação
+          <button class="btn-principal-laranja btn-com-icone" style="margin-top:8px;" onclick="iniciarSessaoTreino()">
+            <i data-lucide="play"></i> Iniciar Gravação
           </button>
         </div>
       </div>
@@ -207,8 +219,8 @@
 
         <div id="ativo-mapa-container" style="display:none; margin-bottom:12px;">
           <div id="mapa-gps" style="width:100%; height:240px; border-radius:10px; overflow:hidden; background:#e5e7eb;"></div>
-          <button type="button" class="btn-secundario-mini" style="margin-top:8px; width:100%;" onclick="simularTreino()">
-            🧪 Simular percurso GPS
+          <button type="button" class="btn-secundario-mini btn-com-icone" style="margin-top:8px; width:100%; justify-content:center;" onclick="simularTreino()">
+            <i data-lucide="navigation"></i> Simular percurso GPS
           </button>
         </div>
 
@@ -223,14 +235,20 @@
         </div>
 
         <div style="display:flex; gap:10px;">
-          <button id="btn-pausar-treino" class="btn-secundario-mini" style="flex:1; padding:12px;" onclick="pausarOuRetomarTreino()">⏸ Pausar</button>
-          <button class="btn-principal-laranja" style="flex:1;" onclick="finalizarSessaoTreino()">■ Finalizar</button>
+          <button id="btn-pausar-treino" class="btn-secundario-mini btn-com-icone" style="flex:1; padding:12px; justify-content:center;" onclick="pausarOuRetomarTreino()">
+            <i data-lucide="pause"></i> Pausar
+          </button>
+          <button class="btn-principal-laranja btn-com-icone" style="flex:1;" onclick="finalizarSessaoTreino()">
+            <i data-lucide="square"></i> Finalizar
+          </button>
         </div>
       </div>
 
       <!-- 3.3 RESUMO DO TREINO (COM ESCOLHA DE MÚSCULOS AO SALVAR) -->
       <div id="treino-resumo" class="card-branco" style="display:none; text-align:center;">
-        <h3>🎉 Treino Salvo!</h3>
+        <h3 class="titulo-com-icone" style="justify-content:center;">
+          <i data-lucide="check-circle-2" class="icone-inline verde"></i> Treino Salvo!
+        </h3>
         <h4 id="resumo-tipo" style="color:var(--cor-laranja); margin:6px 0;"></h4>
         <p id="resumo-tempo-dist" style="font-size:0.95rem; font-weight:600;"></p>
         <p id="resumo-amigos" class="texto-cinza" style="font-size:0.85rem; margin-top:4px;"></p>
@@ -272,8 +290,8 @@
         </div>
 
         <div style="display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
-          <button id="btn-resumo-relive" class="btn-secundario-mini" style="display:none;" onclick="abrirModalRelive(ultimoTreinoId)">
-            🎬 Gerar Vídeo
+          <button id="btn-resumo-relive" class="btn-secundario-mini btn-com-icone" style="display:none;" onclick="abrirModalRelive(ultimoTreinoId)">
+            <i data-lucide="film"></i> Gerar Vídeo
           </button>
           <button class="btn-principal-laranja" style="flex:1;" onclick="voltarParaInicio()">
             Voltar ao Início
@@ -288,7 +306,9 @@
     <!-- ===================================== -->
     <section id="tela-desafios" class="tela">
       <div class="card-branco">
-        <h3>🏆 Desafios Ativos</h3>
+        <h3 class="titulo-com-icone">
+          <i data-lucide="trophy" class="icone-inline laranja"></i> Desafios Ativos
+        </h3>
         <div id="lista-desafios" style="margin-top:10px;"></div>
       </div>
     </section>
@@ -320,23 +340,23 @@
   <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
     <button id="nav-inicio" class="nav-item ativa" onclick="navegar('inicio')">
-      <span class="nav-icone">🏠</span>
+      <span class="nav-icone"><i data-lucide="home"></i></span>
       <span class="nav-label">Início</span>
     </button>
     <button id="nav-mapas" class="nav-item" onclick="navegar('mapas')">
-      <span class="nav-icone">🗺️</span>
+      <span class="nav-icone"><i data-lucide="map"></i></span>
       <span class="nav-label">Mapas</span>
     </button>
     <button id="nav-treino" class="nav-item" onclick="navegar('treino')">
-      <span class="nav-icone">➕</span>
+      <span class="nav-icone"><i data-lucide="plus-circle"></i></span>
       <span class="nav-label">Treino</span>
     </button>
     <button id="nav-desafios" class="nav-item" onclick="navegar('desafios')">
-      <span class="nav-icone">🏆</span>
+      <span class="nav-icone"><i data-lucide="trophy"></i></span>
       <span class="nav-label">Desafios</span>
     </button>
     <button id="nav-voce" class="nav-item" onclick="navegar('voce')">
-      <span class="nav-icone">👤</span>
+      <span class="nav-icone"><i data-lucide="user"></i></span>
       <span class="nav-label">Você</span>
     </button>
   </nav>
@@ -345,25 +365,29 @@
   <div id="modal-relive" class="modal-relive" style="display:none;">
     <div class="modal-relive-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3>🎬 Vídeo do Trajeto (Relive)</h3>
-        <button class="btn-secundario-mini" onclick="fecharModalRelive()">✖</button>
+        <h3 class="titulo-com-icone">
+          <i data-lucide="film" class="icone-inline laranja"></i> Vídeo do Trajeto (Relive)
+        </h3>
+        <button class="btn-secundario-mini" onclick="fecharModalRelive()">
+          <i data-lucide="x"></i>
+        </button>
       </div>
       <canvas id="canvas-relive" width="720" height="1280" style="width:100%; max-height:420px; border-radius:10px; background:#0f172a;"></canvas>
       <p id="relive-status" class="texto-cinza" style="font-size:0.82rem; margin:8px 0;">
         Pronto para gerar a animação do percurso em HD.
       </p>
       <div style="display:flex; gap:8px;">
-        <button id="btn-gerar-relive" class="btn-principal-laranja" style="flex:1;" onclick="gerarVideoRelive()">
-          ▶ Gerar Vídeo HD
+        <button id="btn-gerar-relive" class="btn-principal-laranja btn-com-icone" style="flex:1;" onclick="gerarVideoRelive()">
+          <i data-lucide="play"></i> Gerar Vídeo HD
         </button>
-        <a id="btn-baixar-relive" class="btn-secundario-mini" style="display:none; text-align:center; text-decoration:none; align-items:center; justify-content:center; padding:0 16px;" download="sport-pro-fit-relive.webm">
-          ⬇ Baixar
+        <a id="btn-baixar-relive" class="btn-secundario-mini btn-com-icone" style="display:none; text-align:center; text-decoration:none; align-items:center; justify-content:center; padding:0 16px;" download="sport-pro-fit-relive.webm">
+          <i data-lucide="download"></i> Baixar
         </a>
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

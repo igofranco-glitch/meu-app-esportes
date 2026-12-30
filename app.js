@@ -1,100 +1,106 @@
 // ==========================================
-// 0. TODAS AS CATEGORIAS E MODALIDADES
+// 0. HELPER DE ÍCONES LUCIDE E CATEGORIAS
 // ==========================================
+function atualizarIcones() {
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
+}
+
 const CATEGORIAS_ESPORTES = [
   {
     titulo: "Esportes praticados com os pés",
     itens: [
-      { nome: "Corrida", icone: "🏃", tipo: "gps" },
-      { nome: "Trail run", icone: "⛰️", tipo: "gps" },
-      { nome: "Caminhada", icone: "🚶", tipo: "gps" },
-      { nome: "Trilha", icone: "🥾", tipo: "gps" }
+      { nome: "Corrida", icone: "footprints", tipo: "gps" },
+      { nome: "Trail run", icone: "mountain", tipo: "gps" },
+      { nome: "Caminhada", icone: "compass", tipo: "gps" },
+      { nome: "Trilha", icone: "trees", tipo: "gps" }
     ]
   },
   {
     titulo: "Esportes de ciclismo",
     itens: [
-      { nome: "Pedalada", icone: "🚴", tipo: "gps" },
-      { nome: "Pedalada de mountain bike", icone: "🚵", tipo: "gps" },
-      { nome: "Pedalada em Gravel bike", icone: "🚲", tipo: "gps" },
-      { nome: "Pedalada de bicicleta elétrica", icone: "⚡", tipo: "gps" },
-      { nome: "Pedalada em mountain bike elétrica", icone: "🔋", tipo: "gps" },
-      { nome: "Handbike", icone: "♿", tipo: "gps" },
-      { nome: "Velomobile", icone: "🏎️", tipo: "gps" }
+      { nome: "Pedalada", icone: "bike", tipo: "gps" },
+      { nome: "Pedalada de mountain bike", icone: "mountain-snow", tipo: "gps" },
+      { nome: "Pedalada em Gravel bike", icone: "route", tipo: "gps" },
+      { nome: "Pedalada de bicicleta elétrica", icone: "zap", tipo: "gps" },
+      { nome: "Pedalada em mountain bike elétrica", icone: "battery-charging", tipo: "gps" },
+      { nome: "Handbike", icone: "gauge", tipo: "gps" },
+      { nome: "Velomobile", icone: "car-front", tipo: "gps" }
     ]
   },
   {
     titulo: "Musculação",
     itens: [
-      { nome: "Musculação", icone: "🏋️", tipo: "forca" },
-      { nome: "Treino", icone: "💪", tipo: "forca" },
-      { nome: "Hybrid Racing", icone: "🔥", tipo: "forca", novidade: true },
-      { nome: "Treino HIIT", icone: "⏱️", tipo: "forca" },
-      { nome: "Crossfit", icone: "🤸", tipo: "forca" },
-      { nome: "Fisioterapia", icone: "🩺", tipo: "forca" }
+      { nome: "Musculação", icone: "dumbbell", tipo: "forca" },
+      { nome: "Treino", icone: "activity", tipo: "forca" },
+      { nome: "Hybrid Racing", icone: "flame", tipo: "forca", novidade: true },
+      { nome: "Treino HIIT", icone: "timer", tipo: "forca" },
+      { nome: "Crossfit", icone: "zap", tipo: "forca" },
+      { nome: "Fisioterapia", icone: "heart-pulse", tipo: "forca" }
     ]
   },
   {
     titulo: "Esportes com raquete",
     itens: [
-      { nome: "Tênis", icone: "🎾", tipo: "gps" },
-      { nome: "Padel", icone: "🎾", tipo: "gps" },
-      { nome: "Pickleball", icone: "🏓", tipo: "gps" },
-      { nome: "Raquetebol", icone: "🎾", tipo: "gps" },
-      { nome: "Squash", icone: "🎾", tipo: "gps" },
-      { nome: "Badminton", icone: "🏸", tipo: "gps" },
-      { nome: "Tênis de mesa", icone: "🏓", tipo: "gps" }
+      { nome: "Tênis", icone: "circle-dot", tipo: "gps" },
+      { nome: "Padel", icone: "target", tipo: "gps" },
+      { nome: "Pickleball", icone: "disc", tipo: "gps" },
+      { nome: "Raquetebol", icone: "circle", tipo: "gps" },
+      { nome: "Squash", icone: "circle-dashed", tipo: "gps" },
+      { nome: "Badminton", icone: "feather", tipo: "gps" },
+      { nome: "Tênis de mesa", icone: "disc-2", tipo: "gps" }
     ]
   },
   {
     titulo: "Esportes aquáticos",
     itens: [
-      { nome: "Natação", icone: "🏊", tipo: "gps" },
-      { nome: "Surfe", icone: "🏄", tipo: "gps" },
-      { nome: "Stand Up Paddle", icone: "🧍", tipo: "gps" },
-      { nome: "Windsurf", icone: "⛵", tipo: "gps" },
-      { nome: "Kitesurf", icone: "🪁", tipo: "gps" },
-      { nome: "Caiaque", icone: "🛶", tipo: "gps" },
-      { nome: "Remo", icone: "🚣", tipo: "gps" },
-      { nome: "Canoa", icone: "🛶", tipo: "gps" },
-      { nome: "Vela", icone: "⛵", tipo: "gps" }
+      { nome: "Natação", icone: "waves", tipo: "gps" },
+      { nome: "Surfe", icone: "wind", tipo: "gps" },
+      { nome: "Stand Up Paddle", icone: "navigation", tipo: "gps" },
+      { nome: "Windsurf", icone: "sailboat", tipo: "gps" },
+      { nome: "Kitesurf", icone: "wind", tipo: "gps" },
+      { nome: "Caiaque", icone: "ship", tipo: "gps" },
+      { nome: "Remo", icone: "anchor", tipo: "gps" },
+      { nome: "Canoa", icone: "waves", tipo: "gps" },
+      { nome: "Vela", icone: "sailboat", tipo: "gps" }
     ]
   },
   {
     titulo: "Esportes de inverno",
     itens: [
-      { nome: "Patinação no gelo", icone: "⛸️", tipo: "gps" },
-      { nome: "Esqui alpino", icone: "⛷️", tipo: "gps" },
-      { nome: "Esqui nórdico", icone: "🎿", tipo: "gps" },
-      { nome: "Esqui nórdico no estilo patinação", icone: "🎿", tipo: "gps" },
-      { nome: "Esqui nórdico clássico", icone: "🎿", tipo: "gps" },
-      { nome: "Esqui fora de pista", icone: "🎿", tipo: "gps" },
-      { nome: "Snowboard", icone: "🏂", tipo: "gps" },
-      { nome: "Raquete de neve", icone: "❄️", tipo: "gps" }
+      { nome: "Patinação no gelo", icone: "snowflake", tipo: "gps" },
+      { nome: "Esqui alpino", icone: "mountain-snow", tipo: "gps" },
+      { nome: "Esqui nórdico", icone: "snowflake", tipo: "gps" },
+      { nome: "Esqui nórdico no estilo patinação", icone: "wind", tipo: "gps" },
+      { nome: "Esqui nórdico clássico", icone: "compass", tipo: "gps" },
+      { nome: "Esqui fora de pista", icone: "mountain", tipo: "gps" },
+      { nome: "Snowboard", icone: "cloud-snow", tipo: "gps" },
+      { nome: "Raquete de neve", icone: "footprints", tipo: "gps" }
     ]
   },
   {
     titulo: "Esportes coletivos",
     itens: [
-      { nome: "Futebol", icone: "⚽", tipo: "gps" },
-      { nome: "Basquete", icone: "🏀", tipo: "gps" },
-      { nome: "Vôlei", icone: "🏐", tipo: "gps" },
-      { nome: "Críquete", icone: "🏏", tipo: "gps" }
+      { nome: "Futebol", icone: "shield", tipo: "gps" },
+      { nome: "Basquete", icone: "dribbble", tipo: "gps" },
+      { nome: "Vôlei", icone: "volleyball", tipo: "gps" },
+      { nome: "Críquete", icone: "target", tipo: "gps" }
     ]
   },
   {
     titulo: "Outros esportes",
     itens: [
-      { nome: "Patinação inline", icone: "🛼", tipo: "gps" },
-      { nome: "Esqui de rodas", icone: "🎿", tipo: "gps" },
-      { nome: "Escalada em rochas", icone: "🧗", tipo: "forca" },
-      { nome: "Elíptico", icone: "🔄", tipo: "forca" },
-      { nome: "Simulador de escada", icone: "🪜", tipo: "forca" },
-      { nome: "Ioga", icone: "🧘", tipo: "forca" },
-      { nome: "Dança", icone: "💃", tipo: "forca" },
-      { nome: "Skate", icone: "🛹", tipo: "gps" },
-      { nome: "Golfe", icone: "⛳", tipo: "gps" },
-      { nome: "Pilates", icone: "🧘", tipo: "forca" }
+      { nome: "Patinação inline", icone: "zap", tipo: "gps" },
+      { nome: "Esqui de rodas", icone: "route", tipo: "gps" },
+      { nome: "Escalada em rochas", icone: "mountain", tipo: "forca" },
+      { nome: "Elíptico", icone: "refresh-cw", tipo: "forca" },
+      { nome: "Simulador de escada", icone: "bar-chart-3", tipo: "forca" },
+      { nome: "Ioga", icone: "sparkles", tipo: "forca" },
+      { nome: "Dança", icone: "music", tipo: "forca" },
+      { nome: "Skate", icone: "arrow-up-right", tipo: "gps" },
+      { nome: "Golfe", icone: "flag", tipo: "gps" },
+      { nome: "Pilates", icone: "activity", tipo: "forca" }
     ]
   }
 ];
@@ -138,7 +144,7 @@ function renderizarCategoriasModalidades(filtro = "") {
       const nomeEscapado = item.nome.replace(/'/g, "\\'");
       return `
         <button type="button" class="card-modalidade-compacto ${sel}" onclick="selecionarModalidade('${nomeEscapado}', this)">
-          <span class="icone-mod">${item.icone}</span>
+          <span class="icone-mod"><i data-lucide="${item.icone}"></i></span>
           <strong>${item.nome}${badge}</strong>
         </button>
       `;
@@ -147,6 +153,7 @@ function renderizarCategoriasModalidades(filtro = "") {
   });
 
   container.innerHTML = html || `<p class="texto-cinza" style="text-align:center; padding:16px;">Nenhuma modalidade encontrada.</p>`;
+  atualizarIcones();
 }
 
 function filtrarModalidades(texto) {
@@ -170,6 +177,7 @@ function navegar(tela) {
   if (tela === "voce") atualizarPerfil();
   if (tela === "inicio") renderizarFeed();
   if (tela === "treino") renderizarCategoriasModalidades(document.getElementById("busca-modalidade")?.value || "");
+  atualizarIcones();
 }
 
 function filtrarPainel(aba, btn) {
@@ -182,6 +190,7 @@ function filtrarPainel(aba, btn) {
 
   if (aba === "rotas") renderizarRotasSalvas();
   if (aba === "metas") atualizarMetaUI();
+  atualizarIcones();
 }
 
 function voltarParaInicio() {
@@ -256,7 +265,8 @@ function iniciarSessaoTreino() {
   ultimoMovimentoMs = Date.now();
   gruposSelecionados = [];
 
-  document.getElementById("btn-pausar-treino").textContent = "⏸ Pausar";
+  const btnPausar = document.getElementById("btn-pausar-treino");
+  if (btnPausar) btnPausar.innerHTML = `<i data-lucide="pause"></i> Pausar`;
   document.getElementById("ativo-cronometro").textContent = "00:00:00";
 
   ativarWakeLock();
@@ -269,7 +279,7 @@ function iniciarSessaoTreino() {
       const statusEl = document.getElementById("gps-status");
       if (paradoSeg >= 15 && !autoPausado) {
         autoPausado = true;
-        if (statusEl) statusEl.textContent = "⏸ Auto-pausa: parado há 15s (retoma ao se mover)";
+        if (statusEl) statusEl.textContent = "Auto-pausa: parado há 15s (retoma ao se mover)";
       }
     }
 
@@ -293,6 +303,7 @@ function iniciarSessaoTreino() {
       iniciarGPS();
     }, 150);
   }
+  atualizarIcones();
 }
 
 function pausarOuRetomarTreino() {
@@ -301,7 +312,13 @@ function pausarOuRetomarTreino() {
     autoPausado = false;
     ultimoMovimentoMs = Date.now();
   }
-  document.getElementById("btn-pausar-treino").textContent = sessaoPausada ? "▶ Retomar" : "⏸ Pausar";
+  const btnPausar = document.getElementById("btn-pausar-treino");
+  if (btnPausar) {
+    btnPausar.innerHTML = sessaoPausada
+      ? `<i data-lucide="play"></i> Retomar`
+      : `<i data-lucide="pause"></i> Pausar`;
+  }
+  atualizarIcones();
 }
 
 function finalizarSessaoTreino() {
@@ -340,10 +357,10 @@ function finalizarSessaoTreino() {
   document.getElementById("resumo-tempo-dist").textContent = isForca
     ? `Duração: ${formatarHMS(sessaoSegundos)}`
     : `Duração: ${formatarHMS(sessaoSegundos)} • Distância: ${modalidadeSelecionada === "Natação" ? Math.round(distanciaKm * 1000) + " m" : distanciaKm.toFixed(2) + " km"}`;
-  document.getElementById("resumo-amigos").textContent = amigos.length ? `👥 Marcado com: ${amigos.join(", ")}` : "";
+  document.getElementById("resumo-amigos").textContent = amigos.length ? `Marcado com: ${amigos.join(", ")}` : "";
 
   const btnRelive = document.getElementById("btn-resumo-relive");
-  if (btnRelive) btnRelive.style.display = isForca ? "none" : "inline-block";
+  if (btnRelive) btnRelive.style.display = isForca ? "none" : "inline-flex";
 
   const boxResumoMapa = document.getElementById("resumo-mapa-muscular");
   const seletorResumo = document.getElementById("resumo-seletor-musculos");
@@ -358,6 +375,7 @@ function finalizarSessaoTreino() {
     if (boxResumoMapa) boxResumoMapa.style.display = "none";
     if (seletorResumo) seletorResumo.style.display = "none";
   }
+  atualizarIcones();
 }
 
 function toggleChipResumo(chip) {
@@ -475,7 +493,7 @@ function renderizarFeed() {
   feed.innerHTML = hist.map(t => {
     const isForca = isModalidadeForca(t.modalidade);
     const amigosHtml = (t.amigos && t.amigos.length)
-      ? `<div class="feed-amigos">👥 Treinou com ${t.amigos.join(", ")}</div>`
+      ? `<div class="feed-amigos"><i data-lucide="users"></i> Treinou com ${t.amigos.join(", ")}</div>`
       : "";
     const titulo = `Treino de ${t.modalidade}`;
     const labelStat1 = isForca ? "Músculos" : "Distância";
@@ -484,7 +502,7 @@ function renderizarFeed() {
     const textoCurtido = t.curtido ? "Curtido" : "Kudos";
     const btnVideo = isForca
       ? ""
-      : `<button class="btn-acao-social" onclick="abrirModalRelive(${t.id})">🎬 Vídeo</button>`;
+      : `<button class="btn-acao-social" onclick="abrirModalRelive(${t.id})"><i data-lucide="film"></i> Vídeo</button>`;
     const detalheShare = t.distanciaKm ? `${t.distanciaKm} km` : formatarHMS(t.tempoSeg || 0);
     const comentariosHtml = (t.comentarios || [])
       .map(c => `<div class="comentario-item"><strong>${c.autor}:</strong> ${c.texto}</div>`)
@@ -501,8 +519,12 @@ function renderizarFeed() {
             </div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button class="btn-editar-treino" onclick="editarTreino(${t.id})" title="Editar treino">✏️ Editar</button>
-            <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})" title="Excluir treino">🗑️ Excluir</button>
+            <button class="btn-editar-treino" onclick="editarTreino(${t.id})" title="Editar treino">
+              <i data-lucide="pencil"></i> Editar
+            </button>
+            <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})" title="Excluir treino">
+              <i data-lucide="trash-2"></i> Excluir
+            </button>
           </div>
         </div>
         ${amigosHtml}
@@ -510,13 +532,13 @@ function renderizarFeed() {
         <div class="feed-stats">
           <div><small>${labelStat1}</small><strong>${valorStat1}</strong></div>
           <div><small>Tempo</small><strong>${formatarHMS(t.tempoSeg || 0)}</strong></div>
-          <div><small>Kudos</small><strong>👍 ${t.kudos || 0}</strong></div>
+          <div><small>Kudos</small><strong>${t.kudos || 0}</strong></div>
         </div>
         <div class="feed-acoes">
-          <button class="btn-acao-social ${classeCurtido}" onclick="darKudos(${t.id})">👍 ${textoCurtido}</button>
-          <button class="btn-acao-social" onclick="marcarAmigoNoTreino(${t.id})">➕ Amigo</button>
+          <button class="btn-acao-social ${classeCurtido}" onclick="darKudos(${t.id})"><i data-lucide="thumbs-up"></i> ${textoCurtido}</button>
+          <button class="btn-acao-social" onclick="marcarAmigoNoTreino(${t.id})"><i data-lucide="user-plus"></i> Amigo</button>
           ${btnVideo}
-          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${detalheShare}')">🔗 Enviar</button>
+          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${detalheShare}')"><i data-lucide="share-2"></i> Enviar</button>
         </div>
         <div class="comentarios-box">
           ${comentariosHtml}
@@ -528,6 +550,7 @@ function renderizarFeed() {
       </article>
     `;
   }).join("");
+  atualizarIcones();
 }
 
 function darKudos(id) {
@@ -598,8 +621,8 @@ function renderizarDesafios() {
           <span class="desafio-selo">${d.selo}</span>
         </div>
         <p class="texto-cinza" style="font-size:0.82rem; margin-bottom:10px;">${d.desc}</p>
-        <button class="${entrou ? "btn-secundario-mini" : "btn-mini-laranja"}" style="width:100%;" onclick="participarDesafio('${d.id}')">
-          ${entrou ? "✓ Participando" : "Participar do desafio"}
+        <button class="${entrou ? "btn-secundario-mini" : "btn-mini-laranja"}" style="width:100%; justify-content:center;" onclick="participarDesafio('${d.id}')">
+          ${entrou ? "Participando" : "Participar do desafio"}
         </button>
       </div>
     `;
@@ -623,12 +646,13 @@ function renderizarRotasSalvas() {
         <div class="item-grupo">
           <div><strong>${t.modalidade} (${t.data})</strong><small>${t.distanciaKm} km • ${formatarHMS(t.tempoSeg || 0)}</small></div>
           <div style="display:flex; gap:6px;">
-            <button class="btn-secundario-mini" onclick="abrirModalRelive(${t.id})">🎬</button>
+            <button class="btn-secundario-mini" onclick="abrirModalRelive(${t.id})" title="Vídeo"><i data-lucide="film"></i></button>
             <button class="btn-secundario-mini" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${t.distanciaKm} km')">Enviar</button>
           </div>
         </div>
       `).join("")
     : `<p class="texto-cinza">Nenhuma rota gravada ainda.</p>`;
+  atualizarIcones();
 }
 
 function obterMetas() {
@@ -759,7 +783,7 @@ function cardExercicioHTML(ex, grupo, i) {
     <div class="card-exercicio">
       <h4>${ex.nome}</h4>
       <p><strong>Séries:</strong> ${ex.series}</p>
-      <div class="dica">💡 ${ex.dica}</div>
+      <div class="dica">${ex.dica}</div>
       <div class="controle-carga">
         <label style="font-size:0.78rem;">Carga (kg):</label>
         <input type="number" id="in-${chave}" value="${carga}" placeholder="20">
@@ -964,13 +988,14 @@ function atualizarPerfil() {
             <span>${t.data} • <strong>${t.modalidade}</strong> ${t.amigos?.length ? `(+${t.amigos.join(", ")})` : ""}</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <strong>${formatarHMS(t.tempoSeg || 0)}</strong>
-              <button class="btn-editar-treino" onclick="editarTreino(${t.id})" title="Editar">✏️</button>
-              <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})" title="Excluir">🗑️</button>
+              <button class="btn-editar-treino" onclick="editarTreino(${t.id})" title="Editar"><i data-lucide="pencil"></i></button>
+              <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})" title="Excluir"><i data-lucide="trash-2"></i></button>
             </div>
           </div>
         `).join("")
       : `<p class="texto-cinza">Nenhum treino registrado ainda.</p>`;
   }
+  atualizarIcones();
 }
 
 // ==========================================
@@ -1002,6 +1027,7 @@ function abrirModalRelive(idTreino) {
       document.getElementById("relive-status").textContent = "Sem sinal de satélite (usando mapa escuro). Clique em 'Gerar Vídeo HD'.";
       desenharFrameRelive(1, treino);
     });
+  atualizarIcones();
 }
 
 function fecharModalRelive() {
@@ -1236,7 +1262,7 @@ function gerarVideoRelive() {
     const blob = new Blob(chunks, { type: "video/webm" });
     const url = URL.createObjectURL(blob);
     btnBaixar.href = url;
-    btnBaixar.style.display = "flex";
+    btnBaixar.style.display = "inline-flex";
     btnGerar.disabled = false;
     status.textContent = "Vídeo em satélite pronto! Clique em 'Baixar' para salvar.";
   };
@@ -1263,4 +1289,5 @@ function gerarVideoRelive() {
 document.addEventListener("DOMContentLoaded", () => {
   renderizarFeed();
   renderizarCategoriasModalidades();
+  atualizarIcones();
 });
