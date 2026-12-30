@@ -8,8 +8,7 @@ const CATEGORIAS_ESPORTES = [
       { nome: "Corrida", icone: "🏃", tipo: "gps" },
       { nome: "Trail run", icone: "⛰️", tipo: "gps" },
       { nome: "Caminhada", icone: "🚶", tipo: "gps" },
-      { nome: "Trilha", icone: "🥾", tipo: "gps" },
-      { nome: "Cadeira de rodas", icone: "🦽", tipo: "gps" }
+      { nome: "Trilha", icone: "🥾", tipo: "gps" }
     ]
   },
   {
