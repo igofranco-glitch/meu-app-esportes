@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sport Pro Fit</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="style.css?v=13" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fc4c02" />
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -330,7 +330,7 @@
     </section>
 
     <!-- ===================================== -->
-    <!-- TELA 5: VOCÊ (PERFIL, DISPOSITIVOS E HISTÓRICO) -->
+    <!-- TELA 5: VOCÊ (PERFIL, DISPOSITIVOS, APPS PARCEIROS E HISTÓRICO) -->
     <!-- ===================================== -->
     <section id="tela-voce" class="tela">
       <div class="card-branco" style="text-align:center;">
@@ -340,20 +340,32 @@
         <div id="perfil-stats-resumo" class="perfil-stats" style="margin-top:12px;"></div>
       </div>
 
-      <!-- CARD DE SENSORES E IMPORTAÇÃO GPX -->
+      <!-- CARD DE SENSORES, APPS PARCEIROS E QR CODE -->
       <div class="card-branco">
         <h4 class="titulo-com-icone" style="margin-bottom:8px;">
           <i data-lucide="watch" class="icone-inline laranja"></i> Relógios e Sensores
         </h4>
         <p class="texto-cinza" style="font-size:0.8rem; margin-bottom:10px;">
-          Conecte cintas/relógios Bluetooth (BLE) durante o treino ou importe arquivos <strong>.GPX</strong> do seu smartwatch (Garmin, Amazfit, Polar, Strava, etc.).
+          Conecte cintas/relógios Bluetooth (BLE) durante o treino ou importe arquivos <strong>.GPX</strong> do seu smartwatch.
         </p>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <button type="button" class="btn-secundario-mini btn-com-icone" style="flex:1; justify-content:center;" onclick="conectarSensorCardiaco()">
             <i data-lucide="bluetooth"></i> Testar Bluetooth
           </button>
           <button type="button" class="btn-mini-laranja btn-com-icone" style="flex:1; justify-content:center;" onclick="acionarImportacaoGPX()">
             <i data-lucide="upload"></i> Importar .GPX
+          </button>
+        </div>
+
+        <h4 style="font-size:0.88rem; margin: 12px 0 8px;">Apps e Relógios Parceiros</h4>
+        <div id="lista-apps-parceiros"></div>
+
+        <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--cor-borda); text-align:center;">
+          <p class="texto-cinza" style="font-size:0.78rem; margin-bottom:8px;">
+            Abra este app no outro celular ou tablet apontando a câmera para o QR Code:
+          </p>
+          <button type="button" class="btn-secundario-mini btn-com-icone" style="width:100%; justify-content:center;" onclick="abrirModalQRCode('Sport Pro Fit', window.location.href, 'Aponte a câmera do celular para abrir o Sport Pro Fit e sincronizar seus treinos.')">
+            <i data-lucide="qr-code"></i> Mostrar QR Code do App
           </button>
         </div>
       </div>
@@ -424,7 +436,28 @@
     </div>
   </div>
 
+  <!-- MODAL: QR CODE -->
+  <div id="modal-qrcode" class="modal-relive" style="display:none;">
+    <div class="modal-relive-card" style="max-width:340px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="qrcode-titulo" class="titulo-com-icone">
+          <i data-lucide="qr-code" class="icone-inline laranja"></i> QR Code
+        </h3>
+        <button class="btn-secundario-mini" onclick="fecharModalQRCode()">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div style="background:#fff; padding:12px; border-radius:12px; border:1px solid var(--cor-borda); display:inline-block; margin-bottom:10px;">
+        <img id="img-qrcode" src="" alt="QR Code" style="width:200px; height:200px; display:block;" />
+      </div>
+      <p id="qrcode-desc" class="texto-cinza" style="font-size:0.82rem; margin-bottom:12px;"></p>
+      <a id="qrcode-link" href="#" target="_blank" rel="noopener" class="btn-principal-laranja" style="display:block; text-decoration:none; text-align:center;">
+        Abrir Link Diretamente
+      </a>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

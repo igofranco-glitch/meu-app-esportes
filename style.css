@@ -332,7 +332,7 @@ body::before {
 .comentario-item { padding: 4px 0; }
 .comentario-form { display: flex; gap: 6px; margin-top: 6px; }
 
-/* INPUTS (fonte 16px evita zoom automático no celular) */
+/* INPUTS */
 .input-clean {
   padding: 8px 10px;
   border: 1px solid #cbd5e1;
@@ -591,6 +591,63 @@ svg .musculo.ativo { fill: var(--cor-laranja) !important; }
 }
 .exercicios-extras summary::-webkit-details-marker { display: none; }
 
+/* APPS E RELÓGIOS PARCEIROS */
+.card-parceiro {
+  background: #f9fafb;
+  border: 1px solid var(--cor-borda);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.card-parceiro summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.card-parceiro summary::-webkit-details-marker { display: none; }
+.parceiro-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.parceiro-icone {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--cor-laranja-claro);
+  color: var(--cor-laranja);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.parceiro-icone svg { width: 17px; height: 17px; }
+.parceiro-passos {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--cor-borda);
+  font-size: 0.78rem;
+  color: var(--cor-texto);
+  line-height: 1.45;
+}
+.parceiro-passos ol {
+  padding-left: 18px;
+  margin-bottom: 8px;
+}
+.parceiro-passos li {
+  margin-bottom: 4px;
+}
+.parceiro-acoes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 /* NAVEGAÇÃO INFERIOR */
 .bottom-nav {
   position: fixed;
@@ -621,7 +678,7 @@ svg .musculo.ativo { fill: var(--cor-laranja) !important; }
 .nav-item.ativa { color: var(--cor-laranja); }
 .nav-icone svg { width: 22px; height: 22px; }
 
-/* MODAL RELIVE */
+/* MODAL RELIVE E QR CODE */
 .modal-relive {
   position: fixed;
   inset: 0;

@@ -324,7 +324,10 @@ function navegar(tela) {
 
   if (tela === "mapas") setTimeout(inicializarMapaExplorar, 150);
   if (tela === "desafios") renderizarDesafios();
-  if (tela === "voce") atualizarPerfil();
+  if (tela === "voce") {
+    atualizarPerfil();
+    renderizarAppsParceiros();
+  }
   if (tela === "inicio") renderizarFeed();
   if (tela === "treino") renderizarCategoriasModalidades(document.getElementById("busca-modalidade")?.value || "");
   atualizarIcones();
@@ -708,7 +711,7 @@ function importarArquivoGPX(event) {
 }
 
 // ==========================================
-// 4. FEED INTERATIVO (SEM DADOS FALSOS, COM EDITAR E EXCLUIR)
+// 4. FEED INTERATIVO (COM EDITAR E EXCLUIR)
 // ==========================================
 function obterHistoricoInicial() {
   try {
@@ -1248,7 +1251,7 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
 }
 
 // ==========================================
-// 8. PERFIL E REGISTRO SEMANAL (COM EDITAR E EXCLUIR)
+// 8. PERFIL E REGISTRO SEMANAL
 // ==========================================
 function atualizarPerfil() {
   const hist = obterHistoricoInicial();
@@ -1577,10 +1580,111 @@ function gerarVideoRelive() {
 }
 
 // ==========================================
-// 10. INICIALIZAÇÃO
+// 10. APPS E RELÓGIOS PARCEIROS + QR CODE
+// ==========================================
+const APPS_PARCEIROS = [
+  {
+    nome: "Garmin Connect",
+    icone: "watch",
+    sub: "Exportação .GPX e Bluetooth BLE",
+    url: "https://connect.garmin.com/",
+    passos: [
+      "Abra o app ou site do Garmin Connect e entre no treino concluído.",
+      "Toque nos 3 pontinhos (ou ícone de engrenagem) e escolha Exportar para GPX.",
+      "Volte ao Sport Pro Fit e toque em Importar .GPX para salvar com mapa e vídeo.",
+      "Dica: se o seu relógio transmitir FC (Frequência Cardíaca), conecte direto pelo botão Bluetooth durante o treino."
+    ]
+  },
+  {
+    nome: "Xiaomi (Mi Fitness / Zepp Life)",
+    icone: "activity",
+    sub: "Transmissão FC e exportação",
+    url: "https://play.google.com/store/apps/details?id=com.xiaomi.wearable",
+    passos: [
+      "No relógio/pulseira ou no app Mi Fitness / Zepp Life, ative a opção de transmitir frequência cardíaca (Bluetooth).",
+      "No Sport Pro Fit, inicie o treino e toque em Conectar Sensor para ler seus batimentos ao vivo.",
+      "Para rotas, exporte o arquivo .GPX pelo app (ou via Strava/Zepp) e clique em Importar .GPX."
+    ]
+  },
+  {
+    nome: "Da Fit / Imense (ex: 757A)",
+    icone: "smartphone",
+    sub: "Sincronização via app oficial",
+    url: "https://play.google.com/store/apps/details?id=com.crrepa.band.dafit",
+    passos: [
+      "Pareie o relógio (ex: Imense 757A) normalmente dentro do aplicativo Da Fit no celular.",
+      "Como o Da Fit não exporta .GPX nativamente, grave o percurso GPS pelo Sport Pro Fit enquanto o relógio acompanha no pulso.",
+      "Se o modelo transmitir FC aberta via BLE, desconecte do Da Fit por alguns segundos e toque em Conectar Sensor no Sport Pro Fit."
+    ]
+  }
+];
+
+function renderizarAppsParceiros() {
+  const container = document.getElementById("lista-apps-parceiros");
+  if (!container) return;
+
+  container.innerHTML = APPS_PARCEIROS.map(app => {
+    const nomeEsc = app.nome.replace(/'/g, "\\'");
+    const urlEsc = app.url.replace(/'/g, "\\'");
+    const passosHtml = app.passos.map(p => `<li>${p}</li>`).join("");
+    return `
+      <details class="card-parceiro">
+        <summary>
+          <div class="parceiro-info">
+            <span class="parceiro-icone"><i data-lucide="${app.icone}"></i></span>
+            <div>
+              <div>${app.nome}</div>
+              <small class="texto-cinza" style="font-weight:500;">${app.sub}</small>
+            </div>
+          </div>
+          <span class="seta-expandir">▼</span>
+        </summary>
+        <div class="parceiro-passos">
+          <ol>${passosHtml}</ol>
+          <div class="parceiro-acoes">
+            <button type="button" class="btn-secundario-mini btn-com-icone" style="flex:1; justify-content:center;" onclick="abrirModalQRCode('${nomeEsc}', '${urlEsc}', 'Aponte a câmera do celular para abrir o ${nomeEsc}.')">
+              <i data-lucide="qr-code"></i> QR Code
+            </button>
+            <a href="${app.url}" target="_blank" rel="noopener" class="btn-mini-laranja btn-com-icone" style="flex:1; justify-content:center; text-decoration:none;">
+              <i data-lucide="external-link"></i> Abrir App
+            </a>
+          </div>
+        </div>
+      </details>
+    `;
+  }).join("");
+  atualizarIcones();
+}
+
+function abrirModalQRCode(titulo, url, desc) {
+  const modal = document.getElementById("modal-qrcode");
+  const img = document.getElementById("img-qrcode");
+  const elTitulo = document.getElementById("qrcode-titulo");
+  const elDesc = document.getElementById("qrcode-desc");
+  const elLink = document.getElementById("qrcode-link");
+  if (!modal || !img) return;
+
+  const urlFinal = url && url.startsWith("http") ? url : window.location.href;
+  img.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlFinal)}`;
+  if (elTitulo) elTitulo.innerHTML = `<i data-lucide="qr-code" class="icone-inline laranja"></i> ${titulo}`;
+  if (elDesc) elDesc.textContent = desc || "Aponte a câmera do celular para abrir o link.";
+  if (elLink) elLink.href = urlFinal;
+
+  modal.style.display = "flex";
+  atualizarIcones();
+}
+
+function fecharModalQRCode() {
+  const modal = document.getElementById("modal-qrcode");
+  if (modal) modal.style.display = "none";
+}
+
+// ==========================================
+// 11. INICIALIZAÇÃO
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   renderizarFeed();
   renderizarCategoriasModalidades();
+  renderizarAppsParceiros();
   atualizarIcones();
 });
