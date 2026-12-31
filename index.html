@@ -5,16 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sport Pro Fit</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=16" />
+  <link rel="stylesheet" href="style.css?v=17" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fc4c02" />
   <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
-  <!-- ===================================== -->
   <!-- TELA 0: LOGIN / CADASTRO -->
-  <!-- ===================================== -->
   <div id="tela-login" class="overlay-login" style="display:none;">
     <div class="card-login">
       <img src="logo.png" alt="Logo Sport Pro Fit" class="logo-login" onerror="this.style.display='none'" />
@@ -76,9 +74,7 @@
 
   <main class="conteudo-principal">
 
-    <!-- ===================================== -->
-    <!-- TELA 1: INÍCIO (FEED, CLUBES, ROTAS, METAS) -->
-    <!-- ===================================== -->
+    <!-- TELA 1: INÍCIO -->
     <section id="tela-inicio" class="tela ativa">
       <div class="subtabs">
         <button class="subtab ativa" onclick="filtrarPainel('feed', this)">Feed</button>
@@ -161,9 +157,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
     <!-- TELA 2: EXPLORAR MAPAS -->
-    <!-- ===================================== -->
     <section id="tela-mapas" class="tela">
       <div class="card-branco">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -185,9 +179,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
     <!-- TELA 3: TREINO -->
-    <!-- ===================================== -->
     <section id="tela-treino" class="tela">
       <div id="treino-escolha" class="card-branco">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -331,9 +323,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
     <!-- TELA 4: DESAFIOS -->
-    <!-- ===================================== -->
     <section id="tela-desafios" class="tela">
       <div class="card-branco">
         <h3 class="titulo-com-icone"><i data-lucide="trophy" class="icone-inline laranja"></i> Desafios Ativos</h3>
@@ -341,12 +331,8 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- TELA 5: VOCÊ (PERFIL COMPLETO COM FOTOS E PROGRESSO) -->
-    <!-- ===================================== -->
+    <!-- TELA 5: VOCÊ (PERFIL COMPLETO) -->
     <section id="tela-voce" class="tela">
-
-      <!-- Banner de destaque -->
       <div class="card-banner-ano" onclick="alternarAbaPerfil('progresso')">
         <span class="selo-laranja-mini"><i data-lucide="award"></i></span>
         <div style="flex:1;">
@@ -356,7 +342,6 @@
         <i data-lucide="chevron-right" class="texto-cinza"></i>
       </div>
 
-      <!-- Cabeçalho do Perfil -->
       <div class="card-branco perfil-header-card">
         <div class="perfil-topo-linha">
           <div class="avatar-upload-wrap" onclick="document.getElementById('input-foto-perfil').click()" title="Alterar foto de perfil">
@@ -370,49 +355,36 @@
             <p id="perfil-cidade-exibicao" class="texto-cinza" style="font-size:0.78rem;">Brasília, DF</p>
           </div>
         </div>
-
         <div class="perfil-badges-linha">
           <span>✨ <strong>Top 10% de 2026</strong></span>
           <span id="perfil-badge-sequencia">🔥 <strong>0 semanas seguidas</strong></span>
         </div>
-
         <p class="perfil-seguidores"><strong>170</strong> seguidores • <strong>171</strong> seguindo</p>
-
         <div class="perfil-botoes-acao">
           <button type="button" class="btn-perfil-outline" onclick="abrirModalEditarPerfil()">Editar perfil</button>
           <button type="button" class="btn-perfil-outline" onclick="compartilharPerfil()">Compartilhar perfil</button>
         </div>
       </div>
 
-      <!-- Sub-abas do Perfil (Progresso | Atividades | Galeria | Mais) -->
       <div class="perfil-tabs">
         <button type="button" id="ptab-progresso" class="perfil-tab ativa" onclick="alternarAbaPerfil('progresso')">
-          <i data-lucide="bar-chart-2"></i>
-          <span>Progresso</span>
+          <i data-lucide="bar-chart-2"></i><span>Progresso</span>
         </button>
         <button type="button" id="ptab-atividades" class="perfil-tab" onclick="alternarAbaPerfil('atividades')">
-          <i data-lucide="activity"></i>
-          <span>Atividades</span>
+          <i data-lucide="activity"></i><span>Atividades</span>
         </button>
         <button type="button" id="ptab-galeria" class="perfil-tab" onclick="alternarAbaPerfil('galeria')">
-          <i data-lucide="grid"></i>
-          <span>Galeria</span>
+          <i data-lucide="grid"></i><span>Galeria</span>
         </button>
         <button type="button" id="ptab-mais" class="perfil-tab" onclick="alternarAbaPerfil('mais')">
-          <i data-lucide="menu"></i>
-          <span>Mais</span>
+          <i data-lucide="menu"></i><span>Mais</span>
         </button>
       </div>
 
-      <!-- ABA 1: PROGRESSO -->
       <div id="ppainel-progresso">
-
-        <!-- Gráfico Últimas 12 Semanas -->
         <div class="card-branco">
           <div class="card-titulo-flex">
-            <div>
-              <strong id="prog-periodo-titulo" style="font-size:0.95rem;">Esta semana</strong>
-            </div>
+            <strong id="prog-periodo-titulo" style="font-size:0.95rem;">Esta semana</strong>
             <select id="prog-filtro-esporte" class="select-pill" onchange="atualizarDashboardProgresso()">
               <option value="todos">Todos</option>
               <option value="corrida">Corrida</option>
@@ -420,43 +392,30 @@
               <option value="musculacao">Musculação</option>
             </select>
           </div>
-
           <div class="metricas-3col">
             <div><small>Distância</small><strong id="prog-dist-semana">0,00 km</strong></div>
             <div><small>Tempo</small><strong id="prog-tempo-semana">0min</strong></div>
             <div><small>Elevação</small><strong id="prog-elev-semana">0 m</strong></div>
           </div>
-
           <p class="texto-cinza" style="font-size:0.78rem; margin:10px 0 4px;">Últimas 12 semanas</p>
           <div class="grafico-area-wrap">
             <svg id="svg-grafico-12semanas" viewBox="0 0 320 130" width="100%" height="130"></svg>
           </div>
         </div>
 
-        <!-- Sequências e Controle de treino -->
         <div class="grid-2col">
           <div class="card-branco" style="text-align:center; margin-bottom:0;">
-            <div class="card-titulo-flex">
-              <strong style="font-size:0.88rem;">Sequências</strong>
-              <i data-lucide="chevron-right" class="icone-seta-mini"></i>
-            </div>
-            <div class="chama-sequencia">
-              <span id="prog-sequencia-num">0</span>
-            </div>
+            <div class="card-titulo-flex"><strong style="font-size:0.88rem;">Sequências</strong><i data-lucide="chevron-right" class="icone-seta-mini"></i></div>
+            <div class="chama-sequencia"><span id="prog-sequencia-num">0</span></div>
             <strong style="color:var(--cor-laranja); font-size:0.85rem;">Semanas</strong>
           </div>
-
           <div class="card-branco" style="margin-bottom:0;">
-            <div class="card-titulo-flex">
-              <strong style="font-size:0.85rem;">Controle de treino</strong>
-              <i data-lucide="chevron-right" class="icone-seta-mini"></i>
-            </div>
+            <div class="card-titulo-flex"><strong style="font-size:0.85rem;">Controle de treino</strong><i data-lucide="chevron-right" class="icone-seta-mini"></i></div>
             <p class="texto-cinza" style="font-size:0.74rem; margin-top:6px;">Esta semana: <strong id="prog-ctrl-tempo">0 min</strong></p>
             <div id="registro-semanal" class="registro-semanal-dots"></div>
           </div>
         </div>
 
-        <!-- Seleção de treinos -->
         <div class="card-branco" style="margin-top:12px;">
           <div class="card-titulo-flex" style="margin-bottom:8px;">
             <strong class="titulo-com-icone"><i data-lucide="sparkles" class="icone-inline laranja"></i> Seleção de treinos</strong>
@@ -471,52 +430,28 @@
           </div>
         </div>
 
-        <!-- Previsões de desempenho -->
         <div class="card-branco">
           <div class="card-titulo-flex">
             <strong class="titulo-com-icone"><i data-lucide="trending-up" class="icone-inline laranja"></i> Previsões de desempenho</strong>
             <span class="texto-cinza" style="font-size:0.76rem;">Último mês</span>
           </div>
           <div class="previsao-linha">
-            <div>
-              <small class="texto-cinza">5 km</small>
-              <div style="display:flex; align-items:baseline; gap:6px;">
-                <strong style="font-size:1.45rem;">27:05</strong>
-                <span class="pill-cinza">▲ 5 s</span>
-              </div>
-            </div>
-            <svg viewBox="0 0 120 36" width="120" height="36">
-              <path d="M4,18 L24,22 L46,16 L68,20 L92,15 L112,18" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="4" cy="18" r="3" fill="#fff" stroke="#0284c7" stroke-width="2"/>
-              <circle cx="112" cy="18" r="5" fill="#0284c7" opacity="0.25"/>
-              <circle cx="112" cy="18" r="3" fill="#0284c7"/>
-            </svg>
+            <div><small class="texto-cinza">5 km</small><div style="display:flex; align-items:baseline; gap:6px;"><strong style="font-size:1.45rem;">27:05</strong><span class="pill-cinza">▲ 5 s</span></div></div>
+            <svg viewBox="0 0 120 36" width="120" height="36"><path d="M4,18 L24,22 L46,16 L68,20 L92,15 L112,18" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><circle cx="112" cy="18" r="3" fill="#0284c7"/></svg>
           </div>
         </div>
 
-        <!-- Condicionamento físico -->
         <div class="card-branco">
           <div class="card-titulo-flex">
             <strong class="titulo-com-icone"><i data-lucide="heart-pulse" class="icone-inline laranja"></i> Condicionamento físico</strong>
             <span class="texto-cinza" style="font-size:0.76rem;">Último mês</span>
           </div>
           <div class="previsao-linha">
-            <div>
-              <small class="texto-cinza">Pontuação</small>
-              <div style="display:flex; align-items:baseline; gap:6px;">
-                <strong id="prog-fitness-score" style="font-size:1.45rem;">48</strong>
-                <span class="pill-cinza">▼ 4</span>
-              </div>
-            </div>
-            <svg viewBox="0 0 130 42" width="130" height="42">
-              <path d="M4,18 L20,8 L38,26 L56,14 L74,22 L92,30 L110,20 L122,26" fill="none" stroke="#fc4c02" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="122" cy="26" r="6" fill="#fc4c02" opacity="0.22"/>
-              <circle cx="122" cy="26" r="3.5" fill="#fc4c02"/>
-            </svg>
+            <div><small class="texto-cinza">Pontuação</small><div style="display:flex; align-items:baseline; gap:6px;"><strong id="prog-fitness-score" style="font-size:1.45rem;">48</strong><span class="pill-cinza">▼ 4</span></div></div>
+            <svg viewBox="0 0 130 42" width="130" height="42"><path d="M4,18 L20,8 L38,26 L56,14 L74,22 L92,30 L110,20 L122,26" fill="none" stroke="#fc4c02" stroke-width="2.5" stroke-linecap="round"/><circle cx="122" cy="26" r="3.5" fill="#fc4c02"/></svg>
           </div>
         </div>
 
-        <!-- Esforço relativo -->
         <div class="card-branco">
           <div class="card-titulo-flex">
             <strong class="titulo-com-icone"><i data-lucide="flame" class="icone-inline laranja"></i> Esforço relativo</strong>
@@ -524,25 +459,16 @@
           </div>
           <div style="margin-top:8px;">
             <small class="texto-cinza">Pontuação</small>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <strong id="prog-esforco-score" style="font-size:1.45rem;">154</strong>
-              <span class="pill-cinza">Faixa ideal: 157–315</span>
-            </div>
-            <div class="barra-esforco-fundo">
-              <div class="barra-esforco-faixa" style="width:65%;"></div>
-            </div>
+            <div style="display:flex; align-items:center; gap:8px;"><strong id="prog-esforco-score" style="font-size:1.45rem;">154</strong><span class="pill-cinza">Faixa ideal: 157–315</span></div>
+            <div class="barra-esforco-fundo"><div class="barra-esforco-faixa" style="width:65%;"></div></div>
           </div>
         </div>
 
-        <!-- Meta sugerida -->
         <div class="card-branco">
           <strong class="titulo-com-icone" style="margin-bottom:8px;"><i data-lucide="target" class="icone-inline laranja"></i> Meta sugerida</strong>
           <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
             <div class="anel-meta-verde"><i data-lucide="footprints"></i></div>
-            <div>
-              <strong>2 por semana</strong>
-              <small id="prog-meta-sugerida-txt" class="texto-cinza" style="display:block;">0 / 2 corridas concluídas</small>
-            </div>
+            <div><strong>2 por semana</strong><small id="prog-meta-sugerida-txt" class="texto-cinza" style="display:block;">0 / 2 corridas concluídas</small></div>
           </div>
           <div class="perfil-botoes-acao">
             <button type="button" class="btn-preto-pill" onclick="navegar('inicio'); filtrarPainel('metas', document.querySelectorAll('.subtab')[3]);">Definir meta</button>
@@ -550,20 +476,13 @@
           </div>
         </div>
 
-        <!-- Zonas de treinamento -->
         <div class="card-branco">
           <div class="card-titulo-flex">
             <strong class="titulo-com-icone"><i data-lucide="bar-chart" class="icone-inline laranja"></i> Zonas de treinamento</strong>
             <span class="texto-cinza" style="font-size:0.76rem;">Último mês</span>
           </div>
           <div class="zonas-grid">
-            <div>
-              <small class="texto-cinza">A maior parte do tempo</small>
-              <div style="display:flex; align-items:baseline; gap:6px; margin-top:4px;">
-                <strong style="font-size:1.35rem;">50% na Z2</strong>
-                <span class="pill-cinza">▲ 19%</span>
-              </div>
-            </div>
+            <div><small class="texto-cinza">A maior parte do tempo</small><div style="display:flex; align-items:baseline; gap:6px; margin-top:4px;"><strong style="font-size:1.35rem;">50% na Z2</strong><span class="pill-cinza">▲ 19%</span></div></div>
             <div class="zonas-barras">
               <div class="zona-row"><span>Z5</span><div class="z-bar" style="width:12%;"></div></div>
               <div class="zona-row"><span>Z4</span><div class="z-bar" style="width:18%;"></div></div>
@@ -574,84 +493,36 @@
           </div>
         </div>
 
-        <!-- Melhores marcas -->
         <div class="card-branco">
           <strong class="titulo-com-icone" style="margin-bottom:10px;"><i data-lucide="medal" class="icone-inline laranja"></i> Melhores marcas</strong>
           <div class="marcas-grid">
-            <div class="marca-item">
-              <div class="medalha-icone bronze">3</div>
-              <small class="texto-cinza">5 km</small>
-              <strong>30:14</strong>
-              <span class="texto-cinza" style="font-size:0.68rem;">Melhor de todos</span>
-            </div>
-            <div class="marca-item">
-              <div class="medalha-icone bronze">3</div>
-              <small class="texto-cinza">2 milhas</small>
-              <strong>19:09</strong>
-              <span class="texto-cinza" style="font-size:0.68rem;">Melhor de todos</span>
-            </div>
-            <div class="marca-item">
-              <div class="medalha-icone prata">2</div>
-              <small class="texto-cinza">10 km</small>
-              <strong>1:05:19</strong>
-              <span class="texto-cinza" style="font-size:0.68rem;">Melhor de todos</span>
-            </div>
+            <div class="marca-item"><div class="medalha-icone bronze">3</div><small class="texto-cinza">5 km</small><strong>30:14</strong><span class="texto-cinza" style="font-size:0.68rem;">Melhor de todos</span></div>
+            <div class="marca-item"><div class="medalha-icone bronze">3</div><small class="texto-cinza">2 milhas</small><strong>19:09</strong><span class="texto-cinza" style="font-size:0.68rem;">Melhor de todos</span></div>
+            <div class="marca-item"><div class="medalha-icone prata">2</div><small class="texto-cinza">10 km</small><strong>1:05:19</strong><span class="texto-cinza" style="font-size:0.68rem;">Melhor de todos</span></div>
           </div>
         </div>
 
-        <!-- Mês Esportivo -->
         <div class="card-branco">
           <div class="card-titulo-flex">
-            <div>
-              <strong class="titulo-com-icone"><i data-lucide="calendar" class="icone-inline laranja"></i> Mês Esportivo</strong>
-              <h3 style="margin-top:8px; font-size:1.35rem; text-transform:capitalize;" id="prog-mes-nome">dezembro</h3>
-              <span class="texto-cinza" style="font-size:0.9rem;">2026</span>
-            </div>
-            <div class="mini-barras-mes">
-              <span style="height:40%;"></span>
-              <span style="height:70%;"></span>
-              <span style="height:95%;"></span>
-              <span style="height:55%;"></span>
-              <span style="height:80%;"></span>
-              <span style="height:60%;"></span>
-              <span style="height:90%; background:var(--cor-laranja);"></span>
-            </div>
+            <div><strong class="titulo-com-icone"><i data-lucide="calendar" class="icone-inline laranja"></i> Mês Esportivo</strong><h3 style="margin-top:8px; font-size:1.35rem; text-transform:capitalize;" id="prog-mes-nome">dezembro</h3><span class="texto-cinza" style="font-size:0.9rem;">2026</span></div>
+            <div class="mini-barras-mes"><span style="height:40%;"></span><span style="height:70%;"></span><span style="height:95%;"></span><span style="height:55%;"></span><span style="height:80%;"></span><span style="height:60%;"></span><span style="height:90%; background:var(--cor-laranja);"></span></div>
           </div>
         </div>
 
-        <!-- Atividades mensais -->
         <div class="card-branco">
-          <div class="card-titulo-flex">
-            <strong class="titulo-com-icone"><i data-lucide="clock" class="icone-inline laranja"></i> Atividades mensais</strong>
-            <span class="texto-cinza" style="font-size:0.76rem;">Este mês</span>
-          </div>
+          <div class="card-titulo-flex"><strong class="titulo-com-icone"><i data-lucide="clock" class="icone-inline laranja"></i> Atividades mensais</strong><span class="texto-cinza" style="font-size:0.76rem;">Este mês</span></div>
           <div class="previsao-linha">
-            <div>
-              <small class="texto-cinza">Tempo total</small>
-              <strong id="prog-tempo-mensal" style="display:block; font-size:1.45rem;">0 h 0 min</strong>
-            </div>
-            <svg viewBox="0 0 120 40" width="120" height="40">
-              <path d="M4,36 L25,29 L48,24 L70,18 L92,12 L114,7" fill="none" stroke="#fc4c02" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="114" cy="7" r="5" fill="#fc4c02" opacity="0.25"/>
-              <circle cx="114" cy="7" r="3" fill="#fc4c02"/>
-            </svg>
+            <div><small class="texto-cinza">Tempo total</small><strong id="prog-tempo-mensal" style="display:block; font-size:1.45rem;">0 h 0 min</strong></div>
+            <svg viewBox="0 0 120 40" width="120" height="40"><path d="M4,36 L25,29 L48,24 L70,18 L92,12 L114,7" fill="none" stroke="#fc4c02" stroke-width="2.5" stroke-linecap="round"/><circle cx="114" cy="7" r="3" fill="#fc4c02"/></svg>
           </div>
         </div>
-
       </div>
 
-      <!-- ABA 2: ATIVIDADES -->
       <div id="ppainel-atividades" style="display:none;">
-        <div class="card-branco">
-          <div class="perfil-stats" id="perfil-stats-resumo" style="margin:0;"></div>
-        </div>
-        <div class="card-branco">
-          <h4 style="margin-bottom:8px;">Histórico de Treinos</h4>
-          <div id="lista-historico"></div>
-        </div>
+        <div class="card-branco"><div class="perfil-stats" id="perfil-stats-resumo" style="margin:0;"></div></div>
+        <div class="card-branco"><h4 style="margin-bottom:8px;">Histórico de Treinos</h4><div id="lista-historico"></div></div>
       </div>
 
-      <!-- ABA 3: GALERIA DE FOTOS -->
       <div id="ppainel-galeria" style="display:none;">
         <div class="card-branco">
           <div class="card-titulo-flex" style="margin-bottom:10px;">
@@ -660,44 +531,20 @@
               <i data-lucide="plus"></i> Adicionar foto
             </button>
           </div>
-          <p class="texto-cinza" style="font-size:0.78rem; margin-bottom:10px;">
-            Salve suas fotos de provas, corridas e treinos aqui no seu perfil.
-          </p>
+          <p class="texto-cinza" style="font-size:0.78rem; margin-bottom:10px;">Salve suas fotos de provas, corridas e treinos aqui no seu perfil.</p>
           <div id="grade-galeria-fotos" class="grade-galeria"></div>
         </div>
       </div>
 
-      <!-- ABA 4: MAIS (FONTES DE DADOS, APPS PARCEIROS, FOCO, FEEDBACK, SAIR) -->
       <div id="ppainel-mais" style="display:none;">
         <div class="card-branco">
           <h4 style="margin-bottom:4px;">Fontes de dados</h4>
           <small class="texto-cinza" style="display:block; margin-bottom:12px;">Fontes ativas dos últimos 30 dias</small>
-
-          <div class="fonte-item">
-            <i data-lucide="radio" class="icone-fonte"></i>
-            <div>
-              <strong>Sport Pro Fit App</strong>
-              <small class="texto-cinza" style="display:block;">Conectado neste dispositivo</small>
-            </div>
-          </div>
-          <div class="fonte-item" onclick="conectarSensorCardiaco()" style="cursor:pointer;">
-            <i data-lucide="link-2" class="icone-fonte"></i>
-            <div>
-              <strong>Conectar um novo dispositivo Bluetooth</strong>
-              <small class="texto-cinza" style="display:block;">Cintas cardíacas e relógios BLE</small>
-            </div>
-          </div>
-          <div class="fonte-item" onclick="acionarImportacaoGPX()" style="cursor:pointer;">
-            <i data-lucide="upload" class="icone-fonte"></i>
-            <div>
-              <strong>Importar arquivo .GPX</strong>
-              <small class="texto-cinza" style="display:block;">Garmin, Strava, Zepp ou relógios GPS</small>
-            </div>
-          </div>
-
+          <div class="fonte-item"><i data-lucide="radio" class="icone-fonte"></i><div><strong>Sport Pro Fit App</strong><small class="texto-cinza" style="display:block;">Conectado neste dispositivo</small></div></div>
+          <div class="fonte-item" onclick="conectarSensorCardiaco()" style="cursor:pointer;"><i data-lucide="link-2" class="icone-fonte"></i><div><strong>Conectar um novo dispositivo Bluetooth</strong><small class="texto-cinza" style="display:block;">Cintas cardíacas e relógios BLE</small></div></div>
+          <div class="fonte-item" onclick="acionarImportacaoGPX()" style="cursor:pointer;"><i data-lucide="upload" class="icone-fonte"></i><div><strong>Importar arquivo .GPX</strong><small class="texto-cinza" style="display:block;">Garmin, Strava, Zepp ou relógios GPS</small></div></div>
           <h4 style="font-size:0.86rem; margin:14px 0 8px;">Gerenciar aplicativos e dispositivos</h4>
           <div id="lista-apps-parceiros"></div>
-
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--cor-borda); text-align:center;">
             <button type="button" class="btn-secundario-mini btn-com-icone" style="width:100%; justify-content:center;" onclick="abrirModalQRCode('Sport Pro Fit', window.location.href, 'Aponte a câmera do celular para abrir o Sport Pro Fit.')">
               <i data-lucide="qr-code"></i> Mostrar QR Code do App
@@ -715,74 +562,41 @@
 
         <div class="card-branco" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <strong style="font-size:0.88rem;">Você gostaria de compartilhar seu feedback?</strong>
-          <button type="button" class="btn-outline-laranja" onclick="alert('Obrigado pelo feedback! Em breve mais novidades no Sport Pro Fit.')">Dê seu feedback</button>
+          <button type="button" class="btn-outline-laranja" onclick="alert('Obrigado pelo feedback!')">Dê seu feedback</button>
         </div>
 
         <div class="card-branco">
-          <button type="button" class="btn-sair-conta btn-com-icone" onclick="sairDaConta()">
-            <i data-lucide="log-out"></i> Sair da conta
-          </button>
+          <button type="button" class="btn-sair-conta btn-com-icone" onclick="sairDaConta()"><i data-lucide="log-out"></i> Sair da conta</button>
         </div>
       </div>
-
     </section>
-
   </main>
 
-  <!-- INPUTS OCULTOS PARA UPLOADS -->
   <input type="file" id="input-importar-gpx" accept=".gpx,application/gpx+xml,text/xml" style="display:none;" onchange="importarArquivoGPX(event)" />
   <input type="file" id="input-foto-perfil" accept="image/*" style="display:none;" onchange="selecionarFotoPerfil(event)" />
   <input type="file" id="input-foto-galeria" accept="image/*" style="display:none;" onchange="adicionarFotoGaleria(event)" />
 
-  <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="bottom-nav">
-    <button id="nav-inicio" class="nav-item ativa" onclick="navegar('inicio')">
-      <span class="nav-icone"><i data-lucide="home"></i></span>
-      <span class="nav-label">Início</span>
-    </button>
-    <button id="nav-mapas" class="nav-item" onclick="navegar('mapas')">
-      <span class="nav-icone"><i data-lucide="map"></i></span>
-      <span class="nav-label">Mapas</span>
-    </button>
-    <button id="nav-treino" class="nav-item" onclick="navegar('treino')">
-      <span class="nav-icone"><i data-lucide="plus-circle"></i></span>
-      <span class="nav-label">Treino</span>
-    </button>
-    <button id="nav-desafios" class="nav-item" onclick="navegar('desafios')">
-      <span class="nav-icone"><i data-lucide="trophy"></i></span>
-      <span class="nav-label">Desafios</span>
-    </button>
-    <button id="nav-voce" class="nav-item" onclick="navegar('voce')">
-      <span class="nav-icone"><i data-lucide="user"></i></span>
-      <span class="nav-label">Você</span>
-    </button>
+    <button id="nav-inicio" class="nav-item ativa" onclick="navegar('inicio')"><span class="nav-icone"><i data-lucide="home"></i></span><span class="nav-label">Início</span></button>
+    <button id="nav-mapas" class="nav-item" onclick="navegar('mapas')"><span class="nav-icone"><i data-lucide="map"></i></span><span class="nav-label">Mapas</span></button>
+    <button id="nav-treino" class="nav-item" onclick="navegar('treino')"><span class="nav-icone"><i data-lucide="plus-circle"></i></span><span class="nav-label">Treino</span></button>
+    <button id="nav-desafios" class="nav-item" onclick="navegar('desafios')"><span class="nav-icone"><i data-lucide="trophy"></i></span><span class="nav-label">Desafios</span></button>
+    <button id="nav-voce" class="nav-item" onclick="navegar('voce')"><span class="nav-icone"><i data-lucide="user"></i></span><span class="nav-label">Você</span></button>
   </nav>
 
-  <!-- MODAL: EDITAR PERFIL -->
   <div id="modal-editar-perfil" class="modal-relive" style="display:none;">
     <div class="modal-relive-card" style="text-align:left;">
       <div class="card-titulo-flex" style="margin-bottom:12px;">
         <h3 class="titulo-com-icone"><i data-lucide="user-pen" class="icone-inline laranja"></i> Editar Perfil</h3>
         <button class="btn-secundario-mini" onclick="fecharModalEditarPerfil()"><i data-lucide="x"></i></button>
       </div>
-      <div style="margin-bottom:10px;">
-        <label class="label-login">Nome de exibição</label>
-        <input type="text" id="edit-perfil-nome" class="input-clean input-full" />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="label-login">Cidade / Estado</label>
-        <input type="text" id="edit-perfil-cidade" class="input-clean input-full" />
-      </div>
-      <div style="margin-bottom:12px;">
-        <button type="button" class="btn-secundario-mini btn-com-icone" style="width:100%; justify-content:center;" onclick="document.getElementById('input-foto-perfil').click()">
-          <i data-lucide="camera"></i> Trocar Foto de Perfil
-        </button>
-      </div>
+      <div style="margin-bottom:10px;"><label class="label-login">Nome de exibição</label><input type="text" id="edit-perfil-nome" class="input-clean input-full" /></div>
+      <div style="margin-bottom:10px;"><label class="label-login">Cidade / Estado</label><input type="text" id="edit-perfil-cidade" class="input-clean input-full" /></div>
+      <div style="margin-bottom:12px;"><button type="button" class="btn-secundario-mini btn-com-icone" style="width:100%; justify-content:center;" onclick="document.getElementById('input-foto-perfil').click()"><i data-lucide="camera"></i> Trocar Foto de Perfil</button></div>
       <button type="button" class="btn-principal-laranja" onclick="salvarEdicaoPerfil()">Salvar Alterações</button>
     </div>
   </div>
 
-  <!-- MODAL: VÍDEO ESTILO RELIVE -->
   <div id="modal-relive" class="modal-relive" style="display:none;">
     <div class="modal-relive-card">
       <div class="card-titulo-flex" style="margin-bottom:10px;">
@@ -792,17 +606,12 @@
       <canvas id="canvas-relive" width="720" height="1280" style="width:100%; max-height:420px; border-radius:10px; background:#0f172a;"></canvas>
       <p id="relive-status" class="texto-cinza" style="font-size:0.82rem; margin:8px 0;">Pronto para gerar a animação do percurso em HD.</p>
       <div style="display:flex; gap:8px;">
-        <button id="btn-gerar-relive" class="btn-principal-laranja btn-com-icone" style="flex:1;" onclick="gerarVideoRelive()">
-          <i data-lucide="play"></i> Gerar Vídeo HD
-        </button>
-        <a id="btn-baixar-relive" class="btn-secundario-mini btn-com-icone" style="display:none; text-align:center; text-decoration:none; align-items:center; justify-content:center; padding:0 16px;" download="sport-pro-fit-relive.webm">
-          <i data-lucide="download"></i> Baixar
-        </a>
+        <button id="btn-gerar-relive" class="btn-principal-laranja btn-com-icone" style="flex:1;" onclick="gerarVideoRelive()"><i data-lucide="play"></i> Gerar Vídeo HD</button>
+        <a id="btn-baixar-relive" class="btn-secundario-mini btn-com-icone" style="display:none; text-align:center; text-decoration:none; align-items:center; justify-content:center; padding:0 16px;" download="sport-pro-fit-relive.webm"><i data-lucide="download"></i> Baixar</a>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: QR CODE -->
   <div id="modal-qrcode" class="modal-relive" style="display:none;">
     <div class="modal-relive-card" style="max-width:340px;">
       <div class="card-titulo-flex" style="margin-bottom:10px;">
@@ -818,6 +627,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

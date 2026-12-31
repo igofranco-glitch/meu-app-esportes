@@ -1,9 +1,9 @@
-const CACHE_NAME = "sport-pro-fit-v16";
+const CACHE_NAME = "sport-pro-fit-v17";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=16",
-  "./app.js?v=16",
+  "./style.css?v=17",
+  "./app.js?v=17",
   "./manifest.json",
   "./logo.png",
   "./icon-192.png"
