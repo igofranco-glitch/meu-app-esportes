@@ -519,26 +519,29 @@ body::before {
   background: #f3f4f6;
   border: 1px solid var(--cor-borda);
   border-radius: 999px;
-  padding: 7px 13px;
+  padding: 7px 14px;
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 .chip-musculo.ativo {
-  background: var(--cor-azul);
+  background: var(--cor-laranja);
   color: #fff;
-  border-color: var(--cor-azul);
+  border-color: #c2410c;
+  box-shadow: 0 2px 6px rgba(252, 76, 2, 0.35);
 }
 .svg-corpo-anatomico {
-  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.10));
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
 }
 svg .musculo {
   transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
 }
 svg .musculo.ativo {
-  fill: var(--cor-laranja) !important;
-  stroke: #c2410c !important;
-  filter: drop-shadow(0 0 4px rgba(252, 76, 2, 0.55));
+  fill: url(#grad-musculo-ativo) !important;
+  stroke: #9a3412 !important;
+  stroke-width: 1.6px !important;
+  filter: drop-shadow(0 0 6px rgba(252, 76, 2, 0.65));
 }
 
 /* REGISTRO SEMANAL */

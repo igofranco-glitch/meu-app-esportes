@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sport Pro Fit</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#fc4c02" />
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -269,61 +269,73 @@
         <p id="resumo-tempo-dist" style="font-size:0.95rem; font-weight:600;"></p>
         <p id="resumo-amigos" class="texto-cinza" style="font-size:0.85rem; margin-top:4px;"></p>
 
-        <!-- Mapa Muscular Anatômico Realista -->
+        <!-- Mapa Muscular Anatômico Realista com Gradiente Laranja -->
         <div id="resumo-mapa-muscular" style="display:none; margin:14px 0;">
-          <svg viewBox="0 0 240 420" width="200" height="350" class="svg-corpo-anatomico" style="margin:0 auto; display:block;">
-            <!-- Cabeça e Pescoço -->
-            <ellipse cx="120" cy="36" rx="18" ry="23" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
-            <path d="M108 56 L108 72 C108 76 132 76 132 72 L132 56 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+          <svg viewBox="0 0 240 420" width="205" height="358" class="svg-corpo-anatomico" style="margin:0 auto; display:block;">
+            <defs>
+              <linearGradient id="grad-musculo-ativo" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff8a4c" />
+                <stop offset="50%" stop-color="#fc4c02" />
+                <stop offset="100%" stop-color="#c2410c" />
+              </linearGradient>
+              <linearGradient id="grad-corpo-base" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#dbe2ea" />
+                <stop offset="50%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#b0bec5" />
+              </linearGradient>
+            </defs>
 
-            <!-- Trapézio / Costas superiores (visível na base do pescoço e laterais) -->
-            <path d="M108 66 L76 80 L92 84 L120 76 L148 84 L164 80 L132 66 Z" class="musculo musc-costas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+            <!-- Cabeça e Pescoço -->
+            <ellipse cx="120" cy="36" rx="18" ry="23" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.4" />
+            <path d="M108 56 L108 72 C108 76 132 76 132 72 L132 56 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.4" />
+
+            <!-- Trapézio / Costas superiores -->
+            <path d="M108 66 L76 80 L92 84 L120 76 L148 84 L164 80 L132 66 Z" class="musculo musc-costas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
             <!-- Laterais das Costas (Dorsais) -->
-            <path d="M78 124 C74 140 80 158 88 168 L94 146 L86 122 Z" class="musculo musc-costas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
-            <path d="M162 124 C166 140 160 158 152 168 L146 146 L154 122 Z" class="musculo musc-costas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+            <path d="M78 124 C74 140 80 158 88 168 L94 146 L86 122 Z" class="musculo musc-costas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
+            <path d="M162 124 C166 140 160 158 152 168 L146 146 L154 122 Z" class="musculo musc-costas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
 
             <!-- Ombros (Deltoides) -->
-            <path d="M76 80 C60 84 54 100 56 118 C62 114 74 106 79 96 C80 89 79 83 76 80 Z" class="musculo musc-ombros" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
-            <path d="M164 80 C180 84 186 100 184 118 C178 114 166 106 161 96 C160 89 161 83 164 80 Z" class="musculo musc-ombros" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
+            <path d="M76 80 C60 84 54 100 56 118 C62 114 74 106 79 96 C80 89 79 83 76 80 Z" class="musculo musc-ombros" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
+            <path d="M164 80 C180 84 186 100 184 118 C178 114 166 106 161 96 C160 89 161 83 164 80 Z" class="musculo musc-ombros" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
 
             <!-- Peitoral -->
-            <path d="M119 84 C106 82 88 84 80 94 C78 106 82 118 90 124 C101 128 114 126 119 118 Z" class="musculo musc-peito" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
-            <path d="M121 84 C134 82 152 84 160 94 C162 106 158 118 150 124 C139 128 126 126 121 118 Z" class="musculo musc-peito" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
+            <path d="M119 84 C106 82 88 84 80 94 C78 106 82 118 90 124 C101 128 114 126 119 118 Z" class="musculo musc-peito" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
+            <path d="M121 84 C134 82 152 84 160 94 C162 106 158 118 150 124 C139 128 126 126 121 118 Z" class="musculo musc-peito" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
 
             <!-- Core / Abdômen -->
-            <path d="M94 126 C104 130 118 130 120 124 C122 130 136 130 146 126 L146 190 C138 202 128 208 120 212 C112 208 102 202 94 190 Z" class="musculo musc-core" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
-            <!-- Linhas de definição abdominal -->
+            <path d="M94 126 C104 130 118 130 120 124 C122 130 136 130 146 126 L146 190 C138 202 128 208 120 212 C112 208 102 202 94 190 Z" class="musculo musc-core" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
             <line x1="120" y1="126" x2="120" y2="206" stroke="#64748b" stroke-width="1" opacity="0.6" />
             <line x1="97" y1="146" x2="143" y2="146" stroke="#64748b" stroke-width="0.9" opacity="0.5" />
             <line x1="97" y1="166" x2="143" y2="166" stroke="#64748b" stroke-width="0.9" opacity="0.5" />
             <line x1="100" y1="186" x2="140" y2="186" stroke="#64748b" stroke-width="0.9" opacity="0.5" />
 
-            <!-- Bíceps (parte frontal interna do braço) -->
-            <path d="M62 115 C58 132 58 148 64 162 L75 158 C78 142 78 126 75 110 Z" class="musculo musc-biceps" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
-            <path d="M178 115 C182 132 182 148 176 162 L165 158 C162 142 162 126 165 110 Z" class="musculo musc-biceps" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+            <!-- Bíceps -->
+            <path d="M62 115 C58 132 58 148 64 162 L75 158 C78 142 78 126 75 110 Z" class="musculo musc-biceps" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
+            <path d="M178 115 C182 132 182 148 176 162 L165 158 C162 142 162 126 165 110 Z" class="musculo musc-biceps" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
 
-            <!-- Tríceps (parte externa/lateral visível do braço) -->
-            <path d="M56 118 C48 132 48 150 56 166 L64 162 C58 148 58 132 62 115 Z" class="musculo musc-triceps" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
-            <path d="M184 118 C192 132 192 150 184 166 L176 162 C182 148 182 132 178 115 Z" class="musculo musc-triceps" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+            <!-- Tríceps -->
+            <path d="M56 118 C48 132 48 150 56 166 L64 162 C58 148 58 132 62 115 Z" class="musculo musc-triceps" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
+            <path d="M184 118 C192 132 192 150 184 166 L176 162 C182 148 182 132 178 115 Z" class="musculo musc-triceps" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
 
             <!-- Antebraços e Mãos -->
-            <path d="M56 166 L44 218 L54 222 L70 172 L64 162 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
-            <path d="M184 166 L196 218 L186 222 L170 172 L176 162 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
-            <path d="M44 218 L36 234 L42 246 L52 242 L54 222 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.1" />
-            <path d="M196 218 L204 234 L198 246 L188 242 L186 222 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.1" />
+            <path d="M56 166 L44 218 L54 222 L70 172 L64 162 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
+            <path d="M184 166 L196 218 L186 222 L170 172 L176 162 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
+            <path d="M44 218 L36 234 L42 246 L52 242 L54 222 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.1" />
+            <path d="M196 218 L204 234 L198 246 L188 242 L186 222 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.1" />
 
             <!-- Quadril / Base -->
-            <path d="M94 190 L120 212 L146 190 L156 214 L120 232 L84 214 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
+            <path d="M94 190 L120 212 L146 190 L156 214 L120 232 L84 214 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
 
             <!-- Pernas (Coxas / Quadríceps) -->
-            <path d="M84 214 C78 248 80 282 88 308 L108 308 C114 278 116 250 116 228 Z" class="musculo musc-pernas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
-            <path d="M156 214 C162 248 160 282 152 308 L132 308 C126 278 124 250 124 228 Z" class="musculo musc-pernas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
+            <path d="M84 214 C78 248 80 282 88 308 L108 308 C114 278 116 250 116 228 Z" class="musculo musc-pernas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
+            <path d="M156 214 C162 248 160 282 152 308 L132 308 C126 278 124 250 124 228 Z" class="musculo musc-pernas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
             <!-- Panturrilhas -->
-            <path d="M88 312 C80 338 82 368 92 392 L106 392 C110 366 112 338 108 312 Z" class="musculo musc-pernas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
-            <path d="M152 312 C160 338 158 368 148 392 L134 392 C130 366 128 338 132 312 Z" class="musculo musc-pernas" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3" />
+            <path d="M88 312 C80 338 82 368 92 392 L106 392 C110 366 112 338 108 312 Z" class="musculo musc-pernas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
+            <path d="M152 312 C160 338 158 368 148 392 L134 392 C130 366 128 338 132 312 Z" class="musculo musc-pernas" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.3" />
             <!-- Pés -->
-            <path d="M90 392 L82 406 C82 410 106 410 108 404 L106 392 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
-            <path d="M150 392 L158 406 C158 410 134 410 132 404 L134 392 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2" />
+            <path d="M90 392 L82 406 C82 410 106 410 108 404 L106 392 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
+            <path d="M150 392 L158 406 C158 410 134 410 132 404 L134 392 Z" fill="url(#grad-corpo-base)" stroke="#64748b" stroke-width="1.2" />
           </svg>
           <p id="resumo-legenda-musculos" class="texto-cinza" style="font-size:0.82rem; margin-top:6px;"></p>
         </div>
@@ -497,6 +509,6 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
