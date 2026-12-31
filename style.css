@@ -514,7 +514,7 @@ body::before {
 .metricas-gps strong, .perfil-stats strong { display: block; font-size: 1.1rem; }
 .metricas-gps small, .perfil-stats small { color: var(--cor-cinza); font-size: 0.75rem; }
 
-/* CHIPS DE MÚSCULOS E MAPA SVG */
+/* CHIPS DE MÚSCULOS E MAPA MUSCULAR ANATÔMICO INTERATIVO */
 .chip-musculo {
   background: #f3f4f6;
   border: 1px solid var(--cor-borda);
@@ -529,8 +529,17 @@ body::before {
   color: #fff;
   border-color: var(--cor-azul);
 }
-svg .musculo { transition: fill 0.2s ease; }
-svg .musculo.ativo { fill: var(--cor-laranja) !important; }
+.svg-corpo-anatomico {
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.10));
+}
+svg .musculo {
+  transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
+}
+svg .musculo.ativo {
+  fill: var(--cor-laranja) !important;
+  stroke: #c2410c !important;
+  filter: drop-shadow(0 0 4px rgba(252, 76, 2, 0.55));
+}
 
 /* REGISTRO SEMANAL */
 .registro-semanal {
