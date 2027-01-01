@@ -498,7 +498,7 @@ function importarArquivoGPX(event) {
 }
 
 // ==========================================
-// 5. FEED COM MINI-MAPA DA ROTA
+// 5. FEED COM MINI-MAPA, KUDOS E COMENTÁRIOS
 // ==========================================
 let mapasFeedInstances = [];
 
@@ -541,7 +541,6 @@ function renderizarFeed() {
   const feed = document.getElementById("feed-atividades");
   if (!feed) return;
 
-  // Limpa instâncias anteriores de mini-mapas para evitar vazamento de memória
   mapasFeedInstances.forEach(m => { try { m.remove(); } catch (e) {} });
   mapasFeedInstances = [];
 
@@ -557,11 +556,24 @@ function renderizarFeed() {
   feed.innerHTML = hist.map(t => {
     const isForca = isModalidadeForca(t.modalidade);
     const temRota = Array.isArray(t.rota) && t.rota.length >= 2;
+    const comentarios = Array.isArray(t.comentarios) ? t.comentarios : [];
+    const autorCard = t.autor || user.nome;
+
     const mapaFeedHtml = (!isForca && temRota)
       ? `<div id="mapa-feed-${t.id}" class="feed-mapa-mini"></div>`
       : (!isForca && t.distanciaKm > 0)
         ? `<div class="feed-mapa-mini" style="display:flex; align-items:center; justify-content:center; color:#6b7280; font-size:0.8rem;">Percurso salvo sem pontos GPS suficientes</div>`
         : "";
+
+    const comentariosHtml = comentarios.map((c, idx) => `
+      <div class="comentario-item">
+        <div>
+          <strong>${c.autor}</strong>: ${c.texto}
+          <span class="comentario-data">${c.data || ""}</span>
+        </div>
+        <button type="button" class="btn-link" style="font-size:0.72rem; color:#dc2626;" onclick="excluirComentario(${t.id}, ${idx})" title="Excluir comentário">✕</button>
+      </div>
+    `).join("");
 
     return `
       <article class="card-feed">
@@ -569,7 +581,7 @@ function renderizarFeed() {
           <div style="display:flex; gap:10px; align-items:center;">
             <div class="avatar-mini">${avatarHtml}</div>
             <div>
-              <div class="feed-nome">${user.nome}</div>
+              <div class="feed-nome">${autorCard}</div>
               <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade}</div>
             </div>
           </div>
@@ -586,9 +598,24 @@ function renderizarFeed() {
         </div>
         ${mapaFeedHtml}
         <div class="feed-acoes">
-          <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})"><i data-lucide="thumbs-up"></i> ${t.curtido ? "Curtido" : "Kudos"}</button>
+          <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})">
+            <i data-lucide="thumbs-up"></i> ${t.curtido ? "Curtido" : "Kudos"} (${t.kudos || 0})
+          </button>
+          <button class="btn-acao-social" onclick="alternarComentarios(${t.id})">
+            <i data-lucide="message-circle"></i> Comentar (${comentarios.length})
+          </button>
           ${isForca ? "" : `<button class="btn-acao-social" onclick="abrirModalRelive(${t.id})"><i data-lucide="film"></i> Vídeo</button>`}
-          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${t.distanciaKm} km')"><i data-lucide="share-2"></i> Enviar</button>
+          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${t.distanciaKm} km')">
+            <i data-lucide="share-2"></i> Enviar
+          </button>
+        </div>
+
+        <div id="comentarios-box-${t.id}" class="comentarios-box" style="display:${comentarios.length > 0 ? "block" : "none"};">
+          ${comentariosHtml || `<p class="texto-cinza" style="font-size:0.78rem;">Seja o primeiro a comentar!</p>`}
+          <form class="comentario-form" onsubmit="adicionarComentario(event, ${t.id})">
+            <input type="text" id="input-comentario-${t.id}" class="input-clean" placeholder="Escreva um comentário..." required />
+            <button type="submit" class="btn-mini-laranja">Enviar</button>
+          </form>
         </div>
       </article>
     `;
@@ -596,7 +623,6 @@ function renderizarFeed() {
 
   atualizarIcones();
 
-  // Inicializa os mini-mapas Leaflet de cada card com rota salva
   if (typeof L !== "undefined") {
     setTimeout(() => {
       hist.forEach(t => {
@@ -604,14 +630,8 @@ function renderizarFeed() {
           const el = document.getElementById(`mapa-feed-${t.id}`);
           if (!el) return;
           const m = L.map(el, {
-            zoomControl: false,
-            attributionControl: false,
-            dragging: false,
-            scrollWheelZoom: false,
-            doubleClickZoom: false,
-            boxZoom: false,
-            keyboard: false,
-            tap: false
+            zoomControl: false, attributionControl: false, dragging: false,
+            scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false
           });
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(m);
           const poly = L.polyline(t.rota, { color: "#fc4c02", weight: 4.5, lineCap: "round", lineJoin: "round" }).addTo(m);
@@ -630,9 +650,55 @@ function darKudos(id) {
   const item = hist.find(t => t.id === id);
   if (!item) return;
   item.curtido = !item.curtido;
-  item.kudos = (item.kudos || 0) + (item.curtido ? 1 : -1);
+  item.kudos = Math.max(0, (item.kudos || 0) + (item.curtido ? 1 : -1));
   localStorage.setItem("historico_gps", JSON.stringify(hist));
   renderizarFeed();
+}
+
+function alternarComentarios(id) {
+  const box = document.getElementById(`comentarios-box-${id}`);
+  if (!box) return;
+  const abrindo = box.style.display === "none";
+  box.style.display = abrindo ? "block" : "none";
+  if (abrindo) {
+    const input = document.getElementById(`input-comentario-${id}`);
+    if (input) input.focus();
+  }
+}
+
+function adicionarComentario(event, id) {
+  event.preventDefault();
+  const input = document.getElementById(`input-comentario-${id}`);
+  const texto = input ? input.value.trim() : "";
+  if (!texto) return;
+
+  const user = obterUsuarioLogado() || { nome: "Igo Franco" };
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === id);
+  if (!item) return;
+
+  if (!Array.isArray(item.comentarios)) item.comentarios = [];
+  item.comentarios.push({
+    autor: user.nome || "Atleta",
+    texto,
+    data: new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+  });
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+  const box = document.getElementById(`comentarios-box-${id}`);
+  if (box) box.style.display = "block";
+}
+
+function excluirComentario(idTreino, idxComentario) {
+  if (!confirm("Excluir este comentário?")) return;
+  const hist = obterHistoricoInicial();
+  const item = hist.find(t => t.id === idTreino);
+  if (!item || !Array.isArray(item.comentarios)) return;
+  item.comentarios.splice(idxComentario, 1);
+  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  renderizarFeed();
+  const box = document.getElementById(`comentarios-box-${idTreino}`);
+  if (box) box.style.display = "block";
 }
 
 function compartilharRota(titulo, detalhe) {
@@ -807,7 +873,6 @@ function iniciarGPS() {
       if (sessaoPausada) return;
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
 
-      // Descarta leituras imprecisas (ex: torre de celular / Wi-Fi) para evitar retas em curvas
       if (accuracy && accuracy > 25 && coordsRota.length > 0) {
         if (status) status.textContent = `Aguardando satélite preciso (±${Math.round(accuracy)}m)...`;
         return;
@@ -816,7 +881,6 @@ function iniciarGPS() {
       if (coordsRota.length > 0) {
         const ant = coordsRota[coordsRota.length - 1];
         const trechoKm = calcularDistanciaKm(ant[0], ant[1], lat, lng);
-        // Captura a cada 2 metros (0.002 km) para desenhar curvas com fidelidade
         if (trechoKm >= 0.002) {
           distanciaKm += trechoKm;
           coordsRota.push([lat, lng]);
@@ -870,21 +934,221 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function abrirModalRelive() { document.getElementById("modal-relive").style.display = "flex"; atualizarIcones(); }
-function fecharModalRelive() { document.getElementById("modal-relive").style.display = "none"; }
-function gerarVideoRelive() { alert("Geração de vídeo HD mantida no canvas!"); }
+// ==========================================
+// 8. GERAÇÃO REAL DE VÍDEO RELIVE NO PRÓPRIO APP
+// ==========================================
+let reliveTreinoAtual = null;
 
+function abrirModalRelive(idTreino) {
+  const hist = obterHistoricoInicial();
+  const treino = hist.find(t => t.id === idTreino) || hist.find(t => Array.isArray(t.rota) && t.rota.length >= 2);
+  if (!treino || !Array.isArray(treino.rota) || treino.rota.length < 2) {
+    alert("Este treino não possui pontos GPS suficientes para gerar o vídeo do percurso.");
+    return;
+  }
+  reliveTreinoAtual = treino;
+  document.getElementById("modal-relive").style.display = "flex";
+  document.getElementById("btn-baixar-relive").style.display = "none";
+  document.getElementById("relive-status").textContent = "Pronto para gerar a animação do percurso em HD.";
+  desenharFrameRelive(treino, 1);
+  atualizarIcones();
+}
+
+function fecharModalRelive() {
+  document.getElementById("modal-relive").style.display = "none";
+}
+
+function desenharFrameRelive(treino, progresso) {
+  const canvas = document.getElementById("canvas-relive");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#0f172a");
+  grad.addColorStop(0.55, "#1e293b");
+  grad.addColorStop(1, "#0b1120");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.09)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  ctx.fillStyle = "#fc4c02";
+  ctx.font = "bold 28px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("SPORT PRO FIT", W / 2, 82);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 40px sans-serif";
+  ctx.fillText(treino.modalidade || "Treino", W / 2, 138);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "24px sans-serif";
+  ctx.fillText(`${treino.data || ""} • ${treino.hora || ""}`, W / 2, 178);
+
+  const rota = treino.rota;
+  const lats = rota.map(p => p[0]);
+  const lngs = rota.map(p => p[1]);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const spanLat = Math.max(maxLat - minLat, 0.0005);
+  const spanLng = Math.max(maxLng - minLng, 0.0005);
+
+  const boxX = 72, boxY = 250, boxW = W - 144, boxH = 660;
+  const escala = Math.min(boxW / spanLng, boxH / spanLat);
+  const offsetX = boxX + (boxW - spanLng * escala) / 2;
+  const offsetY = boxY + (boxH - spanLat * escala) / 2;
+
+  const mapPt = p => ({
+    x: offsetX + (p[1] - minLng) * escala,
+    y: offsetY + (maxLat - p[0]) * escala
+  });
+
+  ctx.beginPath();
+  rota.forEach((pt, i) => {
+    const { x, y } = mapPt(pt);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+  ctx.lineWidth = 8;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  const qtd = Math.max(1, Math.floor(progresso * rota.length));
+  ctx.beginPath();
+  for (let i = 0; i < qtd; i++) {
+    const { x, y } = mapPt(rota[i]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.strokeStyle = "#fc4c02";
+  ctx.lineWidth = 10;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+
+  const pIni = mapPt(rota[0]);
+  ctx.beginPath();
+  ctx.arc(pIni.x, pIni.y, 11, 0, Math.PI * 2);
+  ctx.fillStyle = "#10b981";
+  ctx.fill();
+
+  const pAtual = mapPt(rota[qtd - 1]);
+  ctx.beginPath();
+  ctx.arc(pAtual.x, pAtual.y, 18, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(252, 76, 2, 0.35)";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(pAtual.x, pAtual.y, 10, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+
+  const distAtual = (Number(treino.distanciaKm || 0) * progresso).toFixed(2);
+  const tempoAtual = formatarHMS(Math.round((treino.tempoSeg || 0) * progresso));
+  const paceSeg = Number(treino.distanciaKm) > 0 ? Math.round((treino.tempoSeg || 0) / treino.distanciaKm) : 0;
+  const paceStr = `${Math.floor(paceSeg / 60)}:${String(paceSeg % 60).padStart(2, "0")}/km`;
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fillRect(50, 990, W - 100, 190);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "22px sans-serif";
+  ctx.fillText("DISTÂNCIA", W * 0.25, 1045);
+  ctx.fillText("TEMPO", W * 0.5, 1045);
+  ctx.fillText("PACE MÉDIO", W * 0.75, 1045);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 36px sans-serif";
+  ctx.fillText(`${distAtual} km`, W * 0.25, 1105);
+  ctx.fillText(tempoAtual, W * 0.5, 1105);
+  ctx.fillText(paceStr, W * 0.75, 1105);
+}
+
+function gerarVideoRelive() {
+  if (!reliveTreinoAtual) return;
+  const canvas = document.getElementById("canvas-relive");
+  const status = document.getElementById("relive-status");
+  const btnGerar = document.getElementById("btn-gerar-relive");
+  const btnBaixar = document.getElementById("btn-baixar-relive");
+
+  if (!canvas || typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+    status.textContent = "Seu navegador não suporta gravação de vídeo via Canvas.";
+    return;
+  }
+
+  btnGerar.disabled = true;
+  btnBaixar.style.display = "none";
+  status.textContent = "Gravando animação do percurso em HD (6 segundos)...";
+
+  const stream = canvas.captureStream(30);
+  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+    ? "video/webm;codecs=vp9"
+    : "video/webm";
+  const recorder = new MediaRecorder(stream, { mimeType });
+  const chunks = [];
+
+  recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+    btnBaixar.href = url;
+    btnBaixar.download = `sport-pro-fit-${(reliveTreinoAtual.modalidade || "treino").toLowerCase().replace(/\s+/g, "-")}.webm`;
+    btnBaixar.style.display = "inline-flex";
+    btnGerar.disabled = false;
+    status.textContent = "Vídeo pronto! Toque em Baixar para salvar no dispositivo.";
+    atualizarIcones();
+  };
+
+  recorder.start();
+  const duracaoMs = 6000;
+  const inicio = performance.now();
+
+  function animar(agora) {
+    const p = Math.min(1, (agora - inicio) / duracaoMs);
+    desenharFrameRelive(reliveTreinoAtual, p);
+    if (p < 1) {
+      requestAnimationFrame(animar);
+    } else {
+      setTimeout(() => recorder.stop(), 350);
+    }
+  }
+  requestAnimationFrame(animar);
+}
+
+// ==========================================
+// 9. APPS PARCEIROS E QR CODE
+// ==========================================
 const APPS_PARCEIROS = [
-  { nome: "Garmin Connect", icone: "watch", sub: "Exportação .GPX e Bluetooth BLE", url: "https://connect.garmin.com/" },
-  { nome: "Xiaomi (Mi Fitness)", icone: "activity", sub: "Transmissão FC e exportação", url: "https://play.google.com/store/apps/details?id=com.xiaomi.wearable" },
-  { nome: "Da Fit / Imense", icone: "smartphone", sub: "Sincronização via app oficial", url: "https://play.google.com/store/apps/details?id=com.crrepa.band.dafit" }
+  { nome: "Xiaomi / Redmi Watch 5 Lite (Mi Fitness)", icone: "watch", sub: "Sincronize via Mi Fitness → Dados de terceiros ou exporte .GPX", url: "https://play.google.com/store/apps/details?id=com.xiaomi.wearable" },
+  { nome: "Garmin Connect", icone: "watch", sub: "Exportação .GPX / .TCX e sensor Bluetooth BLE", url: "https://connect.garmin.com/" },
+  { nome: "Amazfit / Zepp", icone: "activity", sub: "Exporte o trajeto em .GPX no app Zepp e importe aqui", url: "https://play.google.com/store/apps/details?id=com.huami.watch.hmwatchmanager" },
+  { nome: "Da Fit / Imense 757A", icone: "smartphone", sub: "Sincronização via app oficial Da Fit", url: "https://play.google.com/store/apps/details?id=com.crrepa.band.dafit" },
+  { nome: "Samsung Health / Wear OS", icone: "heart-pulse", sub: "Integração via Health Connect ou exportação de rota", url: "https://play.google.com/store/apps/details?id=com.sec.android.app.shealth" },
+  { nome: "Huawei Health", icone: "compass", sub: "Exportação de histórico para importação manual", url: "https://consumer.huawei.com/br/mobileservices/health/" },
+  { nome: "Polar Flow", icone: "trending-up", sub: "Exporte arquivo .GPX no Polar Flow web e importe aqui", url: "https://flow.polar.com/" },
+  { nome: "Coros", icone: "mountain", sub: "Exporte .GPX direto pelo app Coros", url: "https://www.coros.com/" }
 ];
+
 function renderizarAppsParceiros() {
   const c = document.getElementById("lista-apps-parceiros");
   if (!c) return;
-  c.innerHTML = APPS_PARCEIROS.map(app => `<div class="item-grupo"><div class="parceiro-info"><span class="parceiro-icone"><i data-lucide="${app.icone}"></i></span><div><strong>${app.nome}</strong><small>${app.sub}</small></div></div><a href="${app.url}" target="_blank" rel="noopener" class="btn-secundario-mini">Abrir</a></div>`).join("");
+  c.innerHTML = APPS_PARCEIROS.map(app => `
+    <div class="item-grupo">
+      <div class="parceiro-info">
+        <span class="parceiro-icone"><i data-lucide="${app.icone}"></i></span>
+        <div><strong>${app.nome}</strong><small>${app.sub}</small></div>
+      </div>
+      <a href="${app.url}" target="_blank" rel="noopener" class="btn-secundario-mini">Abrir</a>
+    </div>
+  `).join("");
   atualizarIcones();
 }
+
 function abrirModalQRCode(titulo, url, desc) {
   const urlFinal = url && url.startsWith("http") ? url : window.location.href;
   document.getElementById("img-qrcode").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(urlFinal)}`;
