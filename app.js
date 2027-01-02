@@ -332,12 +332,20 @@ let wakeLockRef = null;
 
 async function ativarWakeLock() {
   try {
-    if ("wakeLock" in navigator) wakeLockRef = await navigator.wakeLock.request("screen");
+    if ("wakeLock" in navigator) {
+      wakeLockRef = await navigator.wakeLock.request("screen");
+    }
   } catch (e) {}
 }
 function desativarWakeLock() {
   try { if (wakeLockRef) { wakeLockRef.release(); wakeLockRef = null; } } catch (e) {}
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && sessaoInterval && !sessaoPausada) {
+    ativarWakeLock();
+  }
+});
 
 function formatarHMS(seg) {
   const h = String(Math.floor(seg / 3600)).padStart(2, "0");
@@ -393,6 +401,7 @@ function pausarOuRetomarTreino() {
 
 function finalizarSessaoTreino() {
   clearInterval(sessaoInterval);
+  sessaoInterval = null;
   pararGPS();
   desativarWakeLock();
   desconectarSensorCardiaco();
@@ -478,7 +487,7 @@ async function conectarSensorCardiaco() {
 function desconectarSensorCardiaco() { try { if (bleDevice?.gatt?.connected) bleDevice.gatt.disconnect(); } catch (e) {} bleDevice = null; }
 
 // ==========================================
-// IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX (DISTÂNCIA, TEMPO, ELEVAÇÃO, BPM, CADÊNCIA, DATA, HORA E NOME)
+// IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX
 // ==========================================
 function acionarImportacaoGPX() { const i = document.getElementById("input-importar-gpx"); if (i) { i.value = ""; i.click(); } }
 
@@ -527,14 +536,12 @@ function importarArquivoGPX(event) {
         }
         rota.push([lat, lon]);
 
-        // Elevação (<ele>)
         const ele = lerValorTag(pt, ["ele"]);
         if (ele !== null) {
           if (elevAnterior !== null && ele > elevAnterior) elevGanho += (ele - elevAnterior);
           elevAnterior = ele;
         }
 
-        // Data/hora (<time>)
         const timeNode = pt.getElementsByTagName("time")[0];
         if (timeNode) {
           const ms = Date.parse(timeNode.textContent);
@@ -544,11 +551,9 @@ function importarArquivoGPX(event) {
           }
         }
 
-        // Frequência cardíaca (<gpxtpx:hr> / <hr>)
         const hr = lerValorTag(pt, ["gpxtpx:hr", "ns3:hr", "hr"]);
         if (hr !== null && hr > 0) { somaBpm += hr; qtdBpm++; }
 
-        // Cadência (<gpxtpx:cad> / <cad>)
         const cad = lerValorTag(pt, ["gpxtpx:cad", "ns3:cad", "cad"]);
         if (cad !== null && cad > 0) { somaCad += cad; qtdCad++; }
       });
@@ -563,7 +568,6 @@ function importarArquivoGPX(event) {
       const dataStr = dataObj.toLocaleDateString("pt-BR");
       const horaStr = dataObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-      // Nome e tipo do treino no GPX
       const nameNode = xmlDoc.getElementsByTagName("name")[0];
       const modalidadeStr = nameNode && nameNode.textContent.trim()
         ? nameNode.textContent.trim()
@@ -603,7 +607,7 @@ function importarArquivoGPX(event) {
 }
 
 // ==========================================
-// 5. FEED COM MINI-MAPA, MÉTRICAS COMPLETAS, KUDOS E COMENTÁRIOS
+// 5. FEED COM MINI-MAPA DA ROTA, MÉTRICAS, KUDOS E COMENTÁRIOS
 // ==========================================
 let mapasFeedInstances = [];
 
@@ -674,9 +678,9 @@ function renderizarFeed() {
       : "";
 
     const mapaFeedHtml = (!isForca && temRota)
-      ? `<div id="mapa-feed-${t.id}" class="feed-mapa-mini"></div>`
+      ? `<div id="mapa-feed-${t.id}" class="feed-mapa-mini" style="width:100%; height:190px; border-radius:10px; overflow:hidden; margin:8px 0; border:1px solid #e5e7eb;"></div>`
       : (!isForca && t.distanciaKm > 0)
-        ? `<div class="feed-mapa-mini" style="display:flex; align-items:center; justify-content:center; color:#6b7280; font-size:0.8rem;">Percurso salvo sem pontos GPS suficientes</div>`
+        ? `<div class="feed-mapa-mini" style="display:flex; align-items:center; justify-content:center; height:60px; color:#6b7280; font-size:0.8rem; background:#f9fafb; border-radius:10px; margin:8px 0;">Percurso salvo sem pontos GPS suficientes</div>`
         : "";
 
     const comentariosHtml = comentarios.map((c, idx) => `
@@ -753,10 +757,11 @@ function renderizarFeed() {
           L.circleMarker(t.rota[0], { radius: 4, color: "#fff", weight: 1.5, fillColor: "#10b981", fillOpacity: 1 }).addTo(m);
           L.circleMarker(t.rota[t.rota.length - 1], { radius: 4, color: "#fff", weight: 1.5, fillColor: "#ef4444", fillOpacity: 1 }).addTo(m);
           m.fitBounds(poly.getBounds(), { padding: [16, 16] });
+          setTimeout(() => m.invalidateSize(), 150);
           mapasFeedInstances.push(m);
         }
       });
-    }, 100);
+    }, 150);
   }
 }
 
