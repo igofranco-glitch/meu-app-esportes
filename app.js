@@ -810,7 +810,7 @@ function atualizarDashboardProgresso() {
 }
 
 // ==========================================
-// 7. GPS DE ALTA PRECISÃO (FILTRO ANTI-RETA)
+// 7. GPS DE ALTA PRECISÃO (FILTRO TOLERANTE <= 60m)
 // ==========================================
 const BANCO_EXERCICIOS = {
   peito: [{ nome: "Supino Reto com Barra", series: "4 x 8-10", dica: "Escápulas retraídas." }],
@@ -866,14 +866,15 @@ function iniciarGPS() {
     if (status) status.textContent = "GPS não suportado neste dispositivo.";
     return;
   }
-  if (status) status.textContent = "Buscando sinal de satélite de alta precisão...";
+  if (status) status.textContent = "Buscando sinal de satélite...";
 
   watchId = navigator.geolocation.watchPosition(
     pos => {
       if (sessaoPausada) return;
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
 
-      if (accuracy && accuracy > 25 && coordsRota.length > 0) {
+      // Tolerância ampliada para 60m para não descartar trajetos em dias nublados ou perto de prédios
+      if (accuracy && accuracy > 60 && coordsRota.length > 0) {
         if (status) status.textContent = `Aguardando satélite preciso (±${Math.round(accuracy)}m)...`;
         return;
       }
@@ -903,10 +904,14 @@ function iniciarGPS() {
         status.textContent = `GPS preciso • ±${Math.round(accuracy || 0)}m • ${coordsRota.length} pts`;
       }
     },
-    () => {
-      if (status) status.textContent = "Sinal de GPS fraco — vá para local aberto.";
+    err => {
+      if (status) {
+        if (err.code === 1) status.textContent = "Permissão de localização bloqueada no navegador.";
+        else if (err.code === 2) status.textContent = "Sinal de GPS indisponível — vá para local aberto.";
+        else status.textContent = "Tempo esgotado ao buscar GPS. Tentando novamente...";
+      }
     },
-    { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
   );
 }
 
