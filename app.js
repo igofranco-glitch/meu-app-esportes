@@ -320,7 +320,7 @@ function compartilharPerfil() {
 }
 
 // ==========================================
-// 4. TREINO ATIVO, WAKE LOCK E GPS DE ALTA PRECISÃO
+// 4. TREINO ATIVO, WAKE LOCK E GPS
 // ==========================================
 let modalidadeSelecionada = "Musculação";
 let gruposSelecionados = [];
@@ -468,7 +468,11 @@ async function conectarSensorCardiaco() {
 }
 function desconectarSensorCardiaco() { try { if (bleDevice?.gatt?.connected) bleDevice.gatt.disconnect(); } catch (e) {} bleDevice = null; }
 
+// ==========================================
+// IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX (TEMPO, ELEVAÇÃO, DATA, HORA E NOME)
+// ==========================================
 function acionarImportacaoGPX() { const i = document.getElementById("input-importar-gpx"); if (i) { i.value = ""; i.click(); } }
+
 function importarArquivoGPX(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -477,22 +481,88 @@ function importarArquivoGPX(event) {
     try {
       const xmlDoc = new DOMParser().parseFromString(e.target.result, "application/xml");
       const trkpts = Array.from(xmlDoc.getElementsByTagName("trkpt"));
-      if (trkpts.length < 2) { alert("Arquivo GPX inválido."); return; }
+      if (trkpts.length < 2) {
+        alert("Arquivo GPX inválido.");
+        return;
+      }
+
       const rota = [];
       let distTotal = 0;
+      let elevGanho = 0;
+      let elevAnterior = null;
+      let primeiroTime = null;
+      let ultimoTime = null;
+
       trkpts.forEach(pt => {
         const lat = parseFloat(pt.getAttribute("lat"));
         const lon = parseFloat(pt.getAttribute("lon"));
         if (isNaN(lat) || isNaN(lon)) return;
-        if (rota.length > 0) distTotal += calcularDistanciaKm(rota[rota.length - 1][0], rota[rota.length - 1][1], lat, lon);
+
+        if (rota.length > 0) {
+          distTotal += calcularDistanciaKm(rota[rota.length - 1][0], rota[rota.length - 1][1], lat, lon);
+        }
         rota.push([lat, lon]);
+
+        // Lê elevação (<ele>) e soma o ganho positivo
+        const eleNode = pt.getElementsByTagName("ele")[0];
+        if (eleNode) {
+          const ele = parseFloat(eleNode.textContent);
+          if (!isNaN(ele)) {
+            if (elevAnterior !== null && ele > elevAnterior) {
+              elevGanho += (ele - elevAnterior);
+            }
+            elevAnterior = ele;
+          }
+        }
+
+        // Lê data/hora (<time>)
+        const timeNode = pt.getElementsByTagName("time")[0];
+        if (timeNode) {
+          const ms = Date.parse(timeNode.textContent);
+          if (!isNaN(ms)) {
+            if (primeiroTime === null) primeiroTime = ms;
+            ultimoTime = ms;
+          }
+        }
       });
+
+      const tempoSeg = (primeiroTime !== null && ultimoTime !== null && ultimoTime > primeiroTime)
+        ? Math.round((ultimoTime - primeiroTime) / 1000)
+        : 0;
+
+      const dataObj = primeiroTime ? new Date(primeiroTime) : new Date();
+      const dataStr = dataObj.toLocaleDateString("pt-BR");
+      const horaStr = dataObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+      // Tenta ler nome do treino no GPX
+      const nameNode = xmlDoc.getElementsByTagName("name")[0];
+      const modalidadeStr = nameNode && nameNode.textContent.trim()
+        ? nameNode.textContent.trim()
+        : "Corrida (GPX)";
+
       const hist = obterHistoricoInicial();
-      hist.unshift({ id: Date.now(), data: new Date().toLocaleDateString("pt-BR"), hora: "07:00", modalidade: "Corrida (GPX)", distanciaKm: Number(distTotal.toFixed(2)), tempoSeg: 0, grupos: [], rota, amigos: [], kudos: 0, curtido: false, comentarios: [] });
+      hist.unshift({
+        id: Date.now(),
+        data: dataStr,
+        hora: horaStr,
+        modalidade: modalidadeStr,
+        distanciaKm: Number(distTotal.toFixed(2)),
+        tempoSeg,
+        elevacaoM: Math.round(elevGanho),
+        grupos: [],
+        rota,
+        amigos: [],
+        kudos: 0,
+        curtido: false,
+        comentarios: []
+      });
+
       localStorage.setItem("historico_gps", JSON.stringify(hist));
-      alert(`GPX importado: ${distTotal.toFixed(2)} km!`);
+      alert(`GPX importado: ${distTotal.toFixed(2)} km • ${formatarHMS(tempoSeg)} • ${Math.round(elevGanho)} m elev.`);
       navegar("inicio");
-    } catch (err) { alert("Erro ao ler arquivo GPX."); }
+    } catch (err) {
+      alert("Erro ao ler arquivo GPX.");
+    }
   };
   reader.readAsText(file);
 }
