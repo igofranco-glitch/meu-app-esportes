@@ -346,6 +346,12 @@ function formatarHMS(seg) {
   return `${h}:${m}:${s}`;
 }
 
+function formatarPace(distKm, tempoSeg) {
+  if (!distKm || distKm <= 0 || !tempoSeg || tempoSeg <= 0) return "--:-- /km";
+  const segKm = Math.round(tempoSeg / distKm);
+  return `${Math.floor(segKm / 60)}:${String(segKm % 60).padStart(2, "0")} /km`;
+}
+
 function iniciarSessaoTreino() {
   document.getElementById("treino-escolha").style.display = "none";
   document.getElementById("treino-resumo").style.display = "none";
@@ -404,6 +410,9 @@ function finalizarSessaoTreino() {
     modalidade: modalidadeSelecionada,
     distanciaKm: isForca ? 0 : Number(distanciaKm.toFixed(2)),
     tempoSeg: sessaoSegundos,
+    elevacaoM: 0,
+    bpmMedio: 0,
+    cadenciaMedia: 0,
     grupos: [],
     rota: isForca ? [] : [...coordsRota],
     amigos,
@@ -469,9 +478,20 @@ async function conectarSensorCardiaco() {
 function desconectarSensorCardiaco() { try { if (bleDevice?.gatt?.connected) bleDevice.gatt.disconnect(); } catch (e) {} bleDevice = null; }
 
 // ==========================================
-// IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX (TEMPO, ELEVAÇÃO, DATA, HORA E NOME)
+// IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX (DISTÂNCIA, TEMPO, ELEVAÇÃO, BPM, CADÊNCIA, DATA, HORA E NOME)
 // ==========================================
 function acionarImportacaoGPX() { const i = document.getElementById("input-importar-gpx"); if (i) { i.value = ""; i.click(); } }
+
+function lerValorTag(pt, nomesTags) {
+  for (const tag of nomesTags) {
+    const nodes = pt.getElementsByTagName(tag);
+    if (nodes && nodes.length > 0 && nodes[0].textContent) {
+      const val = parseFloat(nodes[0].textContent.trim());
+      if (!isNaN(val)) return val;
+    }
+  }
+  return null;
+}
 
 function importarArquivoGPX(event) {
   const file = event.target.files?.[0];
@@ -492,6 +512,10 @@ function importarArquivoGPX(event) {
       let elevAnterior = null;
       let primeiroTime = null;
       let ultimoTime = null;
+      let somaBpm = 0;
+      let qtdBpm = 0;
+      let somaCad = 0;
+      let qtdCad = 0;
 
       trkpts.forEach(pt => {
         const lat = parseFloat(pt.getAttribute("lat"));
@@ -503,19 +527,14 @@ function importarArquivoGPX(event) {
         }
         rota.push([lat, lon]);
 
-        // Lê elevação (<ele>) e soma o ganho positivo
-        const eleNode = pt.getElementsByTagName("ele")[0];
-        if (eleNode) {
-          const ele = parseFloat(eleNode.textContent);
-          if (!isNaN(ele)) {
-            if (elevAnterior !== null && ele > elevAnterior) {
-              elevGanho += (ele - elevAnterior);
-            }
-            elevAnterior = ele;
-          }
+        // Elevação (<ele>)
+        const ele = lerValorTag(pt, ["ele"]);
+        if (ele !== null) {
+          if (elevAnterior !== null && ele > elevAnterior) elevGanho += (ele - elevAnterior);
+          elevAnterior = ele;
         }
 
-        // Lê data/hora (<time>)
+        // Data/hora (<time>)
         const timeNode = pt.getElementsByTagName("time")[0];
         if (timeNode) {
           const ms = Date.parse(timeNode.textContent);
@@ -524,17 +543,27 @@ function importarArquivoGPX(event) {
             ultimoTime = ms;
           }
         }
+
+        // Frequência cardíaca (<gpxtpx:hr> / <hr>)
+        const hr = lerValorTag(pt, ["gpxtpx:hr", "ns3:hr", "hr"]);
+        if (hr !== null && hr > 0) { somaBpm += hr; qtdBpm++; }
+
+        // Cadência (<gpxtpx:cad> / <cad>)
+        const cad = lerValorTag(pt, ["gpxtpx:cad", "ns3:cad", "cad"]);
+        if (cad !== null && cad > 0) { somaCad += cad; qtdCad++; }
       });
 
       const tempoSeg = (primeiroTime !== null && ultimoTime !== null && ultimoTime > primeiroTime)
         ? Math.round((ultimoTime - primeiroTime) / 1000)
         : 0;
+      const bpmMedio = qtdBpm > 0 ? Math.round(somaBpm / qtdBpm) : 0;
+      const cadenciaMedia = qtdCad > 0 ? Math.round(somaCad / qtdCad) : 0;
 
       const dataObj = primeiroTime ? new Date(primeiroTime) : new Date();
       const dataStr = dataObj.toLocaleDateString("pt-BR");
       const horaStr = dataObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
-      // Tenta ler nome do treino no GPX
+      // Nome e tipo do treino no GPX
       const nameNode = xmlDoc.getElementsByTagName("name")[0];
       const modalidadeStr = nameNode && nameNode.textContent.trim()
         ? nameNode.textContent.trim()
@@ -549,6 +578,8 @@ function importarArquivoGPX(event) {
         distanciaKm: Number(distTotal.toFixed(2)),
         tempoSeg,
         elevacaoM: Math.round(elevGanho),
+        bpmMedio,
+        cadenciaMedia,
         grupos: [],
         rota,
         amigos: [],
@@ -558,7 +589,11 @@ function importarArquivoGPX(event) {
       });
 
       localStorage.setItem("historico_gps", JSON.stringify(hist));
-      alert(`GPX importado: ${distTotal.toFixed(2)} km • ${formatarHMS(tempoSeg)} • ${Math.round(elevGanho)} m elev.`);
+
+      let resumo = `GPX importado com sucesso!\n• Distância: ${distTotal.toFixed(2)} km\n• Tempo: ${formatarHMS(tempoSeg)}\n• Pace: ${formatarPace(distTotal, tempoSeg)}\n• Elevação: ${Math.round(elevGanho)} m`;
+      if (bpmMedio > 0) resumo += `\n• BPM médio: ${bpmMedio} bpm`;
+      if (cadenciaMedia > 0) resumo += `\n• Cadência média: ${cadenciaMedia}`;
+      alert(resumo);
       navegar("inicio");
     } catch (err) {
       alert("Erro ao ler arquivo GPX.");
@@ -568,7 +603,7 @@ function importarArquivoGPX(event) {
 }
 
 // ==========================================
-// 5. FEED COM MINI-MAPA, KUDOS E COMENTÁRIOS
+// 5. FEED COM MINI-MAPA, MÉTRICAS COMPLETAS, KUDOS E COMENTÁRIOS
 // ==========================================
 let mapasFeedInstances = [];
 
@@ -629,6 +664,15 @@ function renderizarFeed() {
     const comentarios = Array.isArray(t.comentarios) ? t.comentarios : [];
     const autorCard = t.autor || user.nome;
 
+    const extras = [];
+    if (!isForca && t.distanciaKm > 0 && t.tempoSeg > 0) extras.push(`Pace ${formatarPace(t.distanciaKm, t.tempoSeg)}`);
+    if (t.elevacaoM > 0) extras.push(`Elev. ${t.elevacaoM} m`);
+    if (t.bpmMedio > 0) extras.push(`❤️ ${t.bpmMedio} bpm`);
+    if (t.cadenciaMedia > 0) extras.push(`Cad. ${t.cadenciaMedia}`);
+    const extrasHtml = extras.length
+      ? `<p class="texto-cinza" style="font-size:0.78rem; margin:-4px 0 8px;">${extras.join(" • ")}</p>`
+      : "";
+
     const mapaFeedHtml = (!isForca && temRota)
       ? `<div id="mapa-feed-${t.id}" class="feed-mapa-mini"></div>`
       : (!isForca && t.distanciaKm > 0)
@@ -660,12 +704,13 @@ function renderizarFeed() {
             <button class="btn-excluir-treino" onclick="deletarTreino(${t.id})"><i data-lucide="trash-2"></i></button>
           </div>
         </div>
-        <h3 class="feed-titulo">Treino de ${t.modalidade}</h3>
+        <h3 class="feed-titulo">${t.modalidade}</h3>
         <div class="feed-stats">
           <div><small>${isForca ? "Músculos" : "Distância"}</small><strong>${isForca ? (t.grupos?.length || 0) + " grp" : t.distanciaKm + " km"}</strong></div>
           <div><small>Tempo</small><strong>${formatarHMS(t.tempoSeg || 0)}</strong></div>
           <div><small>Kudos</small><strong>${t.kudos || 0}</strong></div>
         </div>
+        ${extrasHtml}
         ${mapaFeedHtml}
         <div class="feed-acoes">
           <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})">
@@ -850,12 +895,13 @@ function atualizarDashboardProgresso() {
     return true;
   });
   const distTotal = filtrados.reduce((acc, t) => acc + (t.distanciaKm || 0), 0);
+  const elevTotal = filtrados.reduce((acc, t) => acc + (t.elevacaoM || 0), 0);
   const minTotal = Math.round(filtrados.reduce((acc, t) => acc + (t.tempoSeg || 0), 0) / 60);
   const hMes = Math.floor(minTotal / 60), mMes = minTotal % 60;
 
   document.getElementById("prog-dist-semana").textContent = `${distTotal.toFixed(2).replace(".", ",")} km`;
   document.getElementById("prog-tempo-semana").textContent = hMes > 0 ? `${hMes}h ${mMes}min` : `${minTotal}min`;
-  document.getElementById("prog-elev-semana").textContent = `${Math.round(distTotal * 8.5)} m`;
+  document.getElementById("prog-elev-semana").textContent = `${elevTotal > 0 ? Math.round(elevTotal) : Math.round(distTotal * 8.5)} m`;
   document.getElementById("prog-ctrl-tempo").textContent = `${minTotal} min`;
   document.getElementById("prog-tempo-mensal").textContent = `${hMes} h ${mMes} min`;
   document.getElementById("prog-meta-sugerida-txt").textContent = `${Math.min(2, hist.filter(t => (t.modalidade || "").toLowerCase().includes("corrida")).length)} / 2 corridas concluídas`;
@@ -943,7 +989,6 @@ function iniciarGPS() {
       if (sessaoPausada) return;
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
 
-      // Tolerância ampliada para 60m para não descartar trajetos em dias nublados ou perto de prédios
       if (accuracy && accuracy > 60 && coordsRota.length > 0) {
         if (status) status.textContent = `Aguardando satélite preciso (±${Math.round(accuracy)}m)...`;
         return;
@@ -1124,8 +1169,7 @@ function desenharFrameRelive(treino, progresso) {
 
   const distAtual = (Number(treino.distanciaKm || 0) * progresso).toFixed(2);
   const tempoAtual = formatarHMS(Math.round((treino.tempoSeg || 0) * progresso));
-  const paceSeg = Number(treino.distanciaKm) > 0 ? Math.round((treino.tempoSeg || 0) / treino.distanciaKm) : 0;
-  const paceStr = `${Math.floor(paceSeg / 60)}:${String(paceSeg % 60).padStart(2, "0")}/km`;
+  const paceStr = formatarPace(treino.distanciaKm, treino.tempoSeg);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
   ctx.fillRect(50, 990, W - 100, 190);
