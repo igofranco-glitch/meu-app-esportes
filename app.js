@@ -1,5 +1,87 @@
 // ==========================================
-// 0. UTILITÁRIOS, ÍCONES E AUTENTICAÇÃO
+// 0. CONFIGURAÇÃO DO FIREBASE (SINCRONIZAÇÃO PC <-> CELULAR)
+// ==========================================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCdN7geNHQbV6TM5l2OnMGbFwP8_VksO4g",
+  authDomain: "sport-pro-fit.firebaseapp.com",
+  projectId: "sport-pro-fit",
+  storageBucket: "sport-pro-fit.firebasestorage.app",
+  messagingSenderId: "848881619799",
+  appId: "1:848881619799:web:60cf1663d4f661e7c7a412",
+  measurementId: "G-N56352W439"
+};
+
+let dbNuvem = null;
+let firebasePronto = false;
+
+function carregarScriptExterno(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function inicializarFirebase() {
+  if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.includes("COLE_SUA")) {
+    console.log("Firebase ainda não configurado — usando armazenamento local.");
+    return;
+  }
+  try {
+    await carregarScriptExterno("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+    await carregarScriptExterno("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+    if (!window.firebase.apps.length) {
+      window.firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    dbNuvem = window.firebase.firestore();
+    firebasePronto = true;
+    await sincronizarDaNuvem();
+  } catch (e) {
+    console.warn("Erro ao iniciar Firebase:", e);
+  }
+}
+
+async function sincronizarDaNuvem() {
+  if (!firebasePronto || !dbNuvem) return;
+  const user = obterUsuarioLogado();
+  if (!user || !user.email) return;
+  const chave = user.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+  try {
+    const snap = await dbNuvem.collection("treinos").doc(chave).get();
+    if (snap.exists && Array.isArray(snap.data().historico)) {
+      localStorage.setItem("historico_gps", JSON.stringify(snap.data().historico));
+      renderizarFeed();
+      atualizarPerfil();
+      atualizarMetaUI();
+    } else {
+      await salvarHistoricoLocalENuvem(obterHistoricoInicial());
+    }
+  } catch (e) {
+    console.warn("Falha ao sincronizar da nuvem:", e);
+  }
+}
+
+async function salvarHistoricoLocalENuvem(historico) {
+  localStorage.setItem("historico_gps", JSON.stringify(historico));
+  if (!firebasePronto || !dbNuvem) return;
+  const user = obterUsuarioLogado();
+  if (!user || !user.email) return;
+  const chave = user.email.toLowerCase().replace(/[^a-z0-9]/g, "_");
+  try {
+    await dbNuvem.collection("treinos").doc(chave).set({
+      historico,
+      atualizadoEm: new Date().toISOString()
+    });
+  } catch (e) {
+    console.warn("Falha ao salvar na nuvem:", e);
+  }
+}
+
+// ==========================================
+// 1. UTILITÁRIOS, ÍCONES E AUTENTICAÇÃO
 // ==========================================
 function atualizarIcones() {
   if (window.lucide && typeof window.lucide.createIcons === "function") {
@@ -37,7 +119,7 @@ function alternarAbaLogin(modo) {
   document.getElementById("btn-submit-login").textContent = modo === "cadastro" ? "Criar Conta e Entrar" : "Entrar no App";
 }
 
-function realizarLogin(event) {
+async function realizarLogin(event) {
   event.preventDefault();
   const email = document.getElementById("login-email").value.trim();
   const senha = document.getElementById("login-senha").value.trim();
@@ -52,11 +134,12 @@ function realizarLogin(event) {
   };
   localStorage.setItem("spf_usuario_logado", JSON.stringify(usuario));
   verificarLogin();
+  await sincronizarDaNuvem();
   atualizarPerfil();
   renderizarFeed();
 }
 
-function entrarComoConvidado() {
+async function entrarComoConvidado() {
   const usuario = {
     nome: "Igo Franco",
     email: "igo@sportprofit.app",
@@ -66,6 +149,7 @@ function entrarComoConvidado() {
   };
   localStorage.setItem("spf_usuario_logado", JSON.stringify(usuario));
   verificarLogin();
+  await sincronizarDaNuvem();
   atualizarPerfil();
   renderizarFeed();
 }
@@ -92,7 +176,7 @@ function garantirBotaoLogoff() {
 }
 
 // ==========================================
-// 1. CATEGORIAS E MODALIDADES
+// 2. CATEGORIAS E MODALIDADES
 // ==========================================
 const CATEGORIAS_ESPORTES = [
   {
@@ -205,7 +289,7 @@ function selecionarSubModalidade(subNome) {
 function filtrarModalidades(texto) { renderizarCategoriasModalidades(texto); }
 
 // ==========================================
-// 2. NAVEGAÇÃO
+// 3. NAVEGAÇÃO
 // ==========================================
 function navegar(tela) {
   document.querySelectorAll(".tela").forEach(el => el.classList.remove("ativa"));
@@ -261,7 +345,7 @@ function iniciarSugestao(modalidade) {
 }
 
 // ==========================================
-// 3. FOTOS DE PERFIL E GALERIA
+// 4. FOTOS DE PERFIL E GALERIA
 // ==========================================
 function selecionarFotoPerfil(event) {
   const file = event.target.files?.[0];
@@ -336,7 +420,7 @@ function compartilharPerfil() {
 }
 
 // ==========================================
-// 4. TREINO ATIVO, WAKE LOCK E GPS
+// 5. TREINO ATIVO, WAKE LOCK E GPS
 // ==========================================
 let modalidadeSelecionada = "Musculação";
 let gruposSelecionados = [];
@@ -348,9 +432,7 @@ let wakeLockRef = null;
 
 async function ativarWakeLock() {
   try {
-    if ("wakeLock" in navigator) {
-      wakeLockRef = await navigator.wakeLock.request("screen");
-    }
+    if ("wakeLock" in navigator) wakeLockRef = await navigator.wakeLock.request("screen");
   } catch (e) {}
 }
 function desativarWakeLock() {
@@ -445,7 +527,7 @@ function finalizarSessaoTreino() {
     curtido: false,
     comentarios: []
   });
-  localStorage.setItem("historico_gps", JSON.stringify(historico));
+  salvarHistoricoLocalENuvem(historico);
 
   document.getElementById("treino-ativo").style.display = "none";
   document.getElementById("treino-resumo").style.display = "block";
@@ -477,7 +559,7 @@ function salvarMusculosDoResumo() {
   if (!ultimoTreinoId) return;
   const hist = obterHistoricoInicial();
   const item = hist.find(t => t.id === ultimoTreinoId);
-  if (item) { item.grupos = [...gruposSelecionados]; localStorage.setItem("historico_gps", JSON.stringify(hist)); alert("Músculos salvos no treino!"); }
+  if (item) { item.grupos = [...gruposSelecionados]; salvarHistoricoLocalENuvem(hist); alert("Músculos salvos no treino!"); }
 }
 
 let bleDevice = null;
@@ -503,7 +585,7 @@ async function conectarSensorCardiaco() {
 function desconectarSensorCardiaco() { try { if (bleDevice?.gatt?.connected) bleDevice.gatt.disconnect(); } catch (e) {} bleDevice = null; }
 
 // ==========================================
-// IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX
+// 6. IMPORTAÇÃO COMPLETA DE ARQUIVO .GPX
 // ==========================================
 function acionarImportacaoGPX() { const i = document.getElementById("input-importar-gpx"); if (i) { i.value = ""; i.click(); } }
 
@@ -526,30 +608,17 @@ function importarArquivoGPX(event) {
     try {
       const xmlDoc = new DOMParser().parseFromString(e.target.result, "application/xml");
       const trkpts = Array.from(xmlDoc.getElementsByTagName("trkpt"));
-      if (trkpts.length < 2) {
-        alert("Arquivo GPX inválido.");
-        return;
-      }
+      if (trkpts.length < 2) { alert("Arquivo GPX inválido."); return; }
 
       const rota = [];
-      let distTotal = 0;
-      let elevGanho = 0;
-      let elevAnterior = null;
-      let primeiroTime = null;
-      let ultimoTime = null;
-      let somaBpm = 0;
-      let qtdBpm = 0;
-      let somaCad = 0;
-      let qtdCad = 0;
+      let distTotal = 0, elevGanho = 0, elevAnterior = null, primeiroTime = null, ultimoTime = null;
+      let somaBpm = 0, qtdBpm = 0, somaCad = 0, qtdCad = 0;
 
       trkpts.forEach(pt => {
         const lat = parseFloat(pt.getAttribute("lat"));
         const lon = parseFloat(pt.getAttribute("lon"));
         if (isNaN(lat) || isNaN(lon)) return;
-
-        if (rota.length > 0) {
-          distTotal += calcularDistanciaKm(rota[rota.length - 1][0], rota[rota.length - 1][1], lat, lon);
-        }
+        if (rota.length > 0) distTotal += calcularDistanciaKm(rota[rota.length - 1][0], rota[rota.length - 1][1], lat, lon);
         rota.push([lat, lon]);
 
         const ele = lerValorTag(pt, ["ele"]);
@@ -557,43 +626,30 @@ function importarArquivoGPX(event) {
           if (elevAnterior !== null && ele > elevAnterior) elevGanho += (ele - elevAnterior);
           elevAnterior = ele;
         }
-
         const timeNode = pt.getElementsByTagName("time")[0];
         if (timeNode) {
           const ms = Date.parse(timeNode.textContent);
-          if (!isNaN(ms)) {
-            if (primeiroTime === null) primeiroTime = ms;
-            ultimoTime = ms;
-          }
+          if (!isNaN(ms)) { if (primeiroTime === null) primeiroTime = ms; ultimoTime = ms; }
         }
-
         const hr = lerValorTag(pt, ["gpxtpx:hr", "ns3:hr", "hr"]);
         if (hr !== null && hr > 0) { somaBpm += hr; qtdBpm++; }
-
         const cad = lerValorTag(pt, ["gpxtpx:cad", "ns3:cad", "cad"]);
         if (cad !== null && cad > 0) { somaCad += cad; qtdCad++; }
       });
 
       const tempoSeg = (primeiroTime !== null && ultimoTime !== null && ultimoTime > primeiroTime)
-        ? Math.round((ultimoTime - primeiroTime) / 1000)
-        : 0;
+        ? Math.round((ultimoTime - primeiroTime) / 1000) : 0;
       const bpmMedio = qtdBpm > 0 ? Math.round(somaBpm / qtdBpm) : 0;
       const cadenciaMedia = qtdCad > 0 ? Math.round(somaCad / qtdCad) : 0;
-
       const dataObj = primeiroTime ? new Date(primeiroTime) : new Date();
-      const dataStr = dataObj.toLocaleDateString("pt-BR");
-      const horaStr = dataObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-
       const nameNode = xmlDoc.getElementsByTagName("name")[0];
-      const modalidadeStr = nameNode && nameNode.textContent.trim()
-        ? nameNode.textContent.trim()
-        : "Corrida (GPX)";
+      const modalidadeStr = nameNode && nameNode.textContent.trim() ? nameNode.textContent.trim() : "Corrida (GPX)";
 
       const hist = obterHistoricoInicial();
       hist.unshift({
         id: Date.now(),
-        data: dataStr,
-        hora: horaStr,
+        data: dataObj.toLocaleDateString("pt-BR"),
+        hora: dataObj.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         modalidade: modalidadeStr,
         distanciaKm: Number(distTotal.toFixed(2)),
         tempoSeg,
@@ -607,23 +663,20 @@ function importarArquivoGPX(event) {
         curtido: false,
         comentarios: []
       });
-
-      localStorage.setItem("historico_gps", JSON.stringify(hist));
+      salvarHistoricoLocalENuvem(hist);
 
       let resumo = `GPX importado com sucesso!\n• Distância: ${distTotal.toFixed(2)} km\n• Tempo: ${formatarHMS(tempoSeg)}\n• Pace: ${formatarPace(distTotal, tempoSeg)}\n• Elevação: ${Math.round(elevGanho)} m`;
       if (bpmMedio > 0) resumo += `\n• BPM médio: ${bpmMedio} bpm`;
       if (cadenciaMedia > 0) resumo += `\n• Cadência média: ${cadenciaMedia}`;
       alert(resumo);
       navegar("inicio");
-    } catch (err) {
-      alert("Erro ao ler arquivo GPX.");
-    }
+    } catch (err) { alert("Erro ao ler arquivo GPX."); }
   };
   reader.readAsText(file);
 }
 
 // ==========================================
-// 5. FEED COM MINI-MAPA DA ROTA, MÉTRICAS, KUDOS E COMENTÁRIOS
+// 7. FEED COM MINI-MAPA, MÉTRICAS, KUDOS E COMENTÁRIOS
 // ==========================================
 let mapasFeedInstances = [];
 
@@ -638,7 +691,7 @@ function obterHistoricoInicial() {
 
 function deletarTreino(id) {
   if (!confirm("Excluir este treino?")) return;
-  localStorage.setItem("historico_gps", JSON.stringify(obterHistoricoInicial().filter(t => t.id !== id)));
+  salvarHistoricoLocalENuvem(obterHistoricoInicial().filter(t => t.id !== id));
   renderizarFeed();
   atualizarPerfil();
   atualizarMetaUI();
@@ -657,7 +710,7 @@ function editarTreino(id) {
       if (!isNaN(n) && n >= 0) item.distanciaKm = Number(n.toFixed(2));
     }
   }
-  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  salvarHistoricoLocalENuvem(hist);
   renderizarFeed();
   atualizarPerfil();
 }
@@ -665,7 +718,6 @@ function editarTreino(id) {
 function renderizarFeed() {
   const feed = document.getElementById("feed-atividades");
   if (!feed) return;
-
   mapasFeedInstances.forEach(m => { try { m.remove(); } catch (e) {} });
   mapasFeedInstances = [];
 
@@ -682,16 +734,12 @@ function renderizarFeed() {
     const isForca = isModalidadeForca(t.modalidade);
     const temRota = Array.isArray(t.rota) && t.rota.length >= 2;
     const comentarios = Array.isArray(t.comentarios) ? t.comentarios : [];
-    const autorCard = t.autor || user.nome;
-
     const extras = [];
     if (!isForca && t.distanciaKm > 0 && t.tempoSeg > 0) extras.push(`Pace ${formatarPace(t.distanciaKm, t.tempoSeg)}`);
     if (t.elevacaoM > 0) extras.push(`Elev. ${t.elevacaoM} m`);
     if (t.bpmMedio > 0) extras.push(`❤️ ${t.bpmMedio} bpm`);
     if (t.cadenciaMedia > 0) extras.push(`Cad. ${t.cadenciaMedia}`);
-    const extrasHtml = extras.length
-      ? `<p class="texto-cinza" style="font-size:0.78rem; margin:-4px 0 8px;">${extras.join(" • ")}</p>`
-      : "";
+    const extrasHtml = extras.length ? `<p class="texto-cinza" style="font-size:0.78rem; margin:-4px 0 8px;">${extras.join(" • ")}</p>` : "";
 
     const mapaFeedHtml = (!isForca && temRota)
       ? `<div id="mapa-feed-${t.id}" class="feed-mapa-mini" style="width:100%; height:190px; border-radius:10px; overflow:hidden; margin:8px 0; border:1px solid #e5e7eb;"></div>`
@@ -701,11 +749,8 @@ function renderizarFeed() {
 
     const comentariosHtml = comentarios.map((c, idx) => `
       <div class="comentario-item">
-        <div>
-          <strong>${c.autor}</strong>: ${c.texto}
-          <span class="comentario-data">${c.data || ""}</span>
-        </div>
-        <button type="button" class="btn-link" style="font-size:0.72rem; color:#dc2626;" onclick="excluirComentario(${t.id}, ${idx})" title="Excluir comentário">✕</button>
+        <div><strong>${c.autor}</strong>: ${c.texto} <span class="comentario-data">${c.data || ""}</span></div>
+        <button type="button" class="btn-link" style="font-size:0.72rem; color:#dc2626;" onclick="excluirComentario(${t.id}, ${idx})">✕</button>
       </div>
     `).join("");
 
@@ -715,7 +760,7 @@ function renderizarFeed() {
           <div style="display:flex; gap:10px; align-items:center;">
             <div class="avatar-mini">${avatarHtml}</div>
             <div>
-              <div class="feed-nome">${autorCard}</div>
+              <div class="feed-nome">${t.autor || user.nome}</div>
               <div class="feed-meta">${t.data} às ${t.hora || "07:00"} • ${t.modalidade}</div>
             </div>
           </div>
@@ -733,18 +778,11 @@ function renderizarFeed() {
         ${extrasHtml}
         ${mapaFeedHtml}
         <div class="feed-acoes">
-          <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})">
-            <i data-lucide="thumbs-up"></i> ${t.curtido ? "Curtido" : "Kudos"} (${t.kudos || 0})
-          </button>
-          <button class="btn-acao-social" onclick="alternarComentarios(${t.id})">
-            <i data-lucide="message-circle"></i> Comentar (${comentarios.length})
-          </button>
+          <button class="btn-acao-social ${t.curtido ? "curtido" : ""}" onclick="darKudos(${t.id})"><i data-lucide="thumbs-up"></i> ${t.curtido ? "Curtido" : "Kudos"} (${t.kudos || 0})</button>
+          <button class="btn-acao-social" onclick="alternarComentarios(${t.id})"><i data-lucide="message-circle"></i> Comentar (${comentarios.length})</button>
           ${isForca ? "" : `<button class="btn-acao-social" onclick="abrirModalRelive(${t.id})"><i data-lucide="film"></i> Vídeo</button>`}
-          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${t.distanciaKm} km')">
-            <i data-lucide="share-2"></i> Enviar
-          </button>
+          <button class="btn-acao-social" onclick="compartilharRota('${t.modalidade.replace(/'/g, "\\'")}', '${t.distanciaKm} km')"><i data-lucide="share-2"></i> Enviar</button>
         </div>
-
         <div id="comentarios-box-${t.id}" class="comentarios-box" style="display:${comentarios.length > 0 ? "block" : "none"};">
           ${comentariosHtml || `<p class="texto-cinza" style="font-size:0.78rem;">Seja o primeiro a comentar!</p>`}
           <form class="comentario-form" onsubmit="adicionarComentario(event, ${t.id})">
@@ -764,10 +802,7 @@ function renderizarFeed() {
         if (!isModalidadeForca(t.modalidade) && Array.isArray(t.rota) && t.rota.length >= 2) {
           const el = document.getElementById(`mapa-feed-${t.id}`);
           if (!el) return;
-          const m = L.map(el, {
-            zoomControl: false, attributionControl: false, dragging: false,
-            scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false
-          });
+          const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false });
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(m);
           const poly = L.polyline(t.rota, { color: "#fc4c02", weight: 4.5, lineCap: "round", lineJoin: "round" }).addTo(m);
           L.circleMarker(t.rota[0], { radius: 4, color: "#fff", weight: 1.5, fillColor: "#10b981", fillOpacity: 1 }).addTo(m);
@@ -787,7 +822,7 @@ function darKudos(id) {
   if (!item) return;
   item.curtido = !item.curtido;
   item.kudos = Math.max(0, (item.kudos || 0) + (item.curtido ? 1 : -1));
-  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  salvarHistoricoLocalENuvem(hist);
   renderizarFeed();
 }
 
@@ -796,10 +831,7 @@ function alternarComentarios(id) {
   if (!box) return;
   const abrindo = box.style.display === "none";
   box.style.display = abrindo ? "block" : "none";
-  if (abrindo) {
-    const input = document.getElementById(`input-comentario-${id}`);
-    if (input) input.focus();
-  }
+  if (abrindo) document.getElementById(`input-comentario-${id}`)?.focus();
 }
 
 function adicionarComentario(event, id) {
@@ -807,19 +839,17 @@ function adicionarComentario(event, id) {
   const input = document.getElementById(`input-comentario-${id}`);
   const texto = input ? input.value.trim() : "";
   if (!texto) return;
-
   const user = obterUsuarioLogado() || { nome: "Igo Franco" };
   const hist = obterHistoricoInicial();
   const item = hist.find(t => t.id === id);
   if (!item) return;
-
   if (!Array.isArray(item.comentarios)) item.comentarios = [];
   item.comentarios.push({
     autor: user.nome || "Atleta",
     texto,
     data: new Date().toLocaleDateString("pt-BR") + " " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
   });
-  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  salvarHistoricoLocalENuvem(hist);
   renderizarFeed();
   const box = document.getElementById(`comentarios-box-${id}`);
   if (box) box.style.display = "block";
@@ -831,7 +861,7 @@ function excluirComentario(idTreino, idxComentario) {
   const item = hist.find(t => t.id === idTreino);
   if (!item || !Array.isArray(item.comentarios)) return;
   item.comentarios.splice(idxComentario, 1);
-  localStorage.setItem("historico_gps", JSON.stringify(hist));
+  salvarHistoricoLocalENuvem(hist);
   renderizarFeed();
   const box = document.getElementById(`comentarios-box-${idTreino}`);
   if (box) box.style.display = "block";
@@ -881,7 +911,7 @@ function atualizarMetaUI() {
 }
 
 // ==========================================
-// 6. PERFIL E PROGRESSO
+// 8. PERFIL E PROGRESSO
 // ==========================================
 function atualizarPerfil() {
   const user = obterUsuarioLogado() || { nome: "Igo Franco", cidade: "Brasília, DF", foto: "", foco: "Correr 16 km e manter constância na musculação." };
@@ -948,7 +978,7 @@ function atualizarDashboardProgresso() {
 }
 
 // ==========================================
-// 7. GPS DE ALTA PRECISÃO (FILTRO TOLERANTE <= 60m)
+// 9. GPS DE ALTA PRECISÃO (FILTRO TOLERANTE <= 60m)
 // ==========================================
 const BANCO_EXERCICIOS = {
   peito: [{ nome: "Supino Reto com Barra", series: "4 x 8-10", dica: "Escápulas retraídas." }],
@@ -1010,36 +1040,24 @@ function iniciarGPS() {
     pos => {
       if (sessaoPausada) return;
       const { latitude: lat, longitude: lng, accuracy } = pos.coords;
-
       if (accuracy && accuracy > 60 && coordsRota.length > 0) {
         if (status) status.textContent = `Aguardando satélite preciso (±${Math.round(accuracy)}m)...`;
         return;
       }
-
       if (coordsRota.length > 0) {
         const ant = coordsRota[coordsRota.length - 1];
         const trechoKm = calcularDistanciaKm(ant[0], ant[1], lat, lng);
-        if (trechoKm >= 0.002) {
-          distanciaKm += trechoKm;
-          coordsRota.push([lat, lng]);
-        }
+        if (trechoKm >= 0.002) { distanciaKm += trechoKm; coordsRota.push([lat, lng]); }
       } else {
         coordsRota.push([lat, lng]);
       }
-
       if (mapa) {
-        if (!marcadorPosicao) {
-          marcadorPosicao = L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#fc4c02", fillOpacity: 1 }).addTo(mapa);
-        } else {
-          marcadorPosicao.setLatLng([lat, lng]);
-        }
+        if (!marcadorPosicao) marcadorPosicao = L.circleMarker([lat, lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#fc4c02", fillOpacity: 1 }).addTo(mapa);
+        else marcadorPosicao.setLatLng([lat, lng]);
         polylineRota.setLatLngs(coordsRota);
         mapa.setView([lat, lng], 17);
       }
-
-      if (status) {
-        status.textContent = `GPS preciso • ±${Math.round(accuracy || 0)}m • ${coordsRota.length} pts`;
-      }
+      if (status) status.textContent = `GPS preciso • ±${Math.round(accuracy || 0)}m • ${coordsRota.length} pts`;
     },
     err => {
       if (status) {
@@ -1077,7 +1095,7 @@ function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
 }
 
 // ==========================================
-// 8. GERAÇÃO REAL DE VÍDEO RELIVE NO PRÓPRIO APP
+// 10. GERAÇÃO REAL DE VÍDEO RELIVE
 // ==========================================
 let reliveTreinoAtual = null;
 
@@ -1096,173 +1114,88 @@ function abrirModalRelive(idTreino) {
   atualizarIcones();
 }
 
-function fecharModalRelive() {
-  document.getElementById("modal-relive").style.display = "none";
-}
+function fecharModalRelive() { document.getElementById("modal-relive").style.display = "none"; }
 
 function desenharFrameRelive(treino, progresso) {
   const canvas = document.getElementById("canvas-relive");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const W = canvas.width;
-  const H = canvas.height;
-
+  const W = canvas.width, H = canvas.height;
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#0f172a");
-  grad.addColorStop(0.55, "#1e293b");
-  grad.addColorStop(1, "#0b1120");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.strokeStyle = "rgba(148, 163, 184, 0.09)";
-  ctx.lineWidth = 1;
+  grad.addColorStop(0, "#0f172a"); grad.addColorStop(0.55, "#1e293b"); grad.addColorStop(1, "#0b1120");
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.09)"; ctx.lineWidth = 1;
   for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-  ctx.fillStyle = "#fc4c02";
-  ctx.font = "bold 28px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("SPORT PRO FIT", W / 2, 82);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 40px sans-serif";
-  ctx.fillText(treino.modalidade || "Treino", W / 2, 138);
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "24px sans-serif";
-  ctx.fillText(`${treino.data || ""} • ${treino.hora || ""}`, W / 2, 178);
+  ctx.fillStyle = "#fc4c02"; ctx.font = "bold 28px sans-serif"; ctx.textAlign = "center"; ctx.fillText("SPORT PRO FIT", W / 2, 82);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 40px sans-serif"; ctx.fillText(treino.modalidade || "Treino", W / 2, 138);
+  ctx.fillStyle = "#94a3b8"; ctx.font = "24px sans-serif"; ctx.fillText(`${treino.data || ""} • ${treino.hora || ""}`, W / 2, 178);
 
   const rota = treino.rota;
-  const lats = rota.map(p => p[0]);
-  const lngs = rota.map(p => p[1]);
-  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
-  const spanLat = Math.max(maxLat - minLat, 0.0005);
-  const spanLng = Math.max(maxLng - minLng, 0.0005);
-
+  const lats = rota.map(p => p[0]), lngs = rota.map(p => p[1]);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats), minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const spanLat = Math.max(maxLat - minLat, 0.0005), spanLng = Math.max(maxLng - minLng, 0.0005);
   const boxX = 72, boxY = 250, boxW = W - 144, boxH = 660;
   const escala = Math.min(boxW / spanLng, boxH / spanLat);
-  const offsetX = boxX + (boxW - spanLng * escala) / 2;
-  const offsetY = boxY + (boxH - spanLat * escala) / 2;
+  const offsetX = boxX + (boxW - spanLng * escala) / 2, offsetY = boxY + (boxH - spanLat * escala) / 2;
+  const mapPt = p => ({ x: offsetX + (p[1] - minLng) * escala, y: offsetY + (maxLat - p[0]) * escala });
 
-  const mapPt = p => ({
-    x: offsetX + (p[1] - minLng) * escala,
-    y: offsetY + (maxLat - p[0]) * escala
-  });
-
-  ctx.beginPath();
-  rota.forEach((pt, i) => {
-    const { x, y } = mapPt(pt);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  });
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-  ctx.lineWidth = 8;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.stroke();
+  ctx.beginPath(); rota.forEach((pt, i) => { const { x, y } = mapPt(pt); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)"; ctx.lineWidth = 8; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
 
   const qtd = Math.max(1, Math.floor(progresso * rota.length));
-  ctx.beginPath();
-  for (let i = 0; i < qtd; i++) {
-    const { x, y } = mapPt(rota[i]);
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.strokeStyle = "#fc4c02";
-  ctx.lineWidth = 10;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.stroke();
+  ctx.beginPath(); for (let i = 0; i < qtd; i++) { const { x, y } = mapPt(rota[i]); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+  ctx.strokeStyle = "#fc4c02"; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
 
-  const pIni = mapPt(rota[0]);
-  ctx.beginPath();
-  ctx.arc(pIni.x, pIni.y, 11, 0, Math.PI * 2);
-  ctx.fillStyle = "#10b981";
-  ctx.fill();
-
-  const pAtual = mapPt(rota[qtd - 1]);
-  ctx.beginPath();
-  ctx.arc(pAtual.x, pAtual.y, 18, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(252, 76, 2, 0.35)";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(pAtual.x, pAtual.y, 10, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
+  const pIni = mapPt(rota[0]); ctx.beginPath(); ctx.arc(pIni.x, pIni.y, 11, 0, Math.PI * 2); ctx.fillStyle = "#10b981"; ctx.fill();
+  const pAtual = mapPt(rota[qtd - 1]); ctx.beginPath(); ctx.arc(pAtual.x, pAtual.y, 18, 0, Math.PI * 2); ctx.fillStyle = "rgba(252, 76, 2, 0.35)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(pAtual.x, pAtual.y, 10, 0, Math.PI * 2); ctx.fillStyle = "#ffffff"; ctx.fill();
 
   const distAtual = (Number(treino.distanciaKm || 0) * progresso).toFixed(2);
   const tempoAtual = formatarHMS(Math.round((treino.tempoSeg || 0) * progresso));
   const paceStr = formatarPace(treino.distanciaKm, treino.tempoSeg);
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.fillRect(50, 990, W - 100, 190);
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "22px sans-serif";
-  ctx.fillText("DISTÂNCIA", W * 0.25, 1045);
-  ctx.fillText("TEMPO", W * 0.5, 1045);
-  ctx.fillText("PACE MÉDIO", W * 0.75, 1045);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 36px sans-serif";
-  ctx.fillText(`${distAtual} km`, W * 0.25, 1105);
-  ctx.fillText(tempoAtual, W * 0.5, 1105);
-  ctx.fillText(paceStr, W * 0.75, 1105);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)"; ctx.fillRect(50, 990, W - 100, 190);
+  ctx.textAlign = "center"; ctx.fillStyle = "#94a3b8"; ctx.font = "22px sans-serif";
+  ctx.fillText("DISTÂNCIA", W * 0.25, 1045); ctx.fillText("TEMPO", W * 0.5, 1045); ctx.fillText("PACE MÉDIO", W * 0.75, 1045);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 36px sans-serif";
+  ctx.fillText(`${distAtual} km`, W * 0.25, 1105); ctx.fillText(tempoAtual, W * 0.5, 1105); ctx.fillText(paceStr, W * 0.75, 1105);
 }
 
 function gerarVideoRelive() {
   if (!reliveTreinoAtual) return;
-  const canvas = document.getElementById("canvas-relive");
-  const status = document.getElementById("relive-status");
-  const btnGerar = document.getElementById("btn-gerar-relive");
-  const btnBaixar = document.getElementById("btn-baixar-relive");
-
+  const canvas = document.getElementById("canvas-relive"), status = document.getElementById("relive-status");
+  const btnGerar = document.getElementById("btn-gerar-relive"), btnBaixar = document.getElementById("btn-baixar-relive");
   if (!canvas || typeof canvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
-    status.textContent = "Seu navegador não suporta gravação de vídeo via Canvas.";
-    return;
+    status.textContent = "Seu navegador não suporta gravação de vídeo via Canvas."; return;
   }
-
-  btnGerar.disabled = true;
-  btnBaixar.style.display = "none";
+  btnGerar.disabled = true; btnBaixar.style.display = "none";
   status.textContent = "Gravando animação do percurso em HD (6 segundos)...";
 
   const stream = canvas.captureStream(30);
-  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-    ? "video/webm;codecs=vp9"
-    : "video/webm";
+  const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm";
   const recorder = new MediaRecorder(stream, { mimeType });
   const chunks = [];
-
   recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
   recorder.onstop = () => {
     const blob = new Blob(chunks, { type: "video/webm" });
-    const url = URL.createObjectURL(blob);
-    btnBaixar.href = url;
+    btnBaixar.href = URL.createObjectURL(blob);
     btnBaixar.download = `sport-pro-fit-${(reliveTreinoAtual.modalidade || "treino").toLowerCase().replace(/\s+/g, "-")}.webm`;
-    btnBaixar.style.display = "inline-flex";
-    btnGerar.disabled = false;
-    status.textContent = "Vídeo pronto! Toque em Baixar para salvar no dispositivo.";
-    atualizarIcones();
+    btnBaixar.style.display = "inline-flex"; btnGerar.disabled = false;
+    status.textContent = "Vídeo pronto! Toque em Baixar para salvar no dispositivo."; atualizarIcones();
   };
-
   recorder.start();
-  const duracaoMs = 6000;
   const inicio = performance.now();
-
   function animar(agora) {
-    const p = Math.min(1, (agora - inicio) / duracaoMs);
+    const p = Math.min(1, (agora - inicio) / 6000);
     desenharFrameRelive(reliveTreinoAtual, p);
-    if (p < 1) {
-      requestAnimationFrame(animar);
-    } else {
-      setTimeout(() => recorder.stop(), 350);
-    }
+    if (p < 1) requestAnimationFrame(animar); else setTimeout(() => recorder.stop(), 350);
   }
   requestAnimationFrame(animar);
 }
 
 // ==========================================
-// 9. APPS PARCEIROS E QR CODE
+// 11. APPS PARCEIROS E QR CODE
 // ==========================================
 const APPS_PARCEIROS = [
   { nome: "Xiaomi / Redmi Watch 5 Lite (Mi Fitness)", icone: "watch", sub: "Sincronize via Mi Fitness → Dados de terceiros ou exporte .GPX", url: "https://play.google.com/store/apps/details?id=com.xiaomi.wearable" },
@@ -1301,6 +1234,9 @@ function abrirModalQRCode(titulo, url, desc) {
 }
 function fecharModalQRCode() { document.getElementById("modal-qrcode").style.display = "none"; }
 
+// ==========================================
+// 12. INICIALIZAÇÃO E ATUALIZAÇÃO AUTOMÁTICA (PC E CELULAR)
+// ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   verificarLogin();
   renderizarFeed();
@@ -1309,4 +1245,13 @@ document.addEventListener("DOMContentLoaded", () => {
   atualizarPerfil();
   garantirBotaoLogoff();
   atualizarIcones();
+  inicializarFirebase();
 });
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js?v=21").then(reg => reg.update()).catch(() => {});
+  let recarregando = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!recarregando) { recarregando = true; window.location.reload(); }
+  });
+}
