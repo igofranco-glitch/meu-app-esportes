@@ -76,6 +76,21 @@ function sairDaConta() {
   verificarLogin();
 }
 
+function garantirBotaoLogoff() {
+  if (document.getElementById("btn-logoff-auto")) return;
+  const painelMais = document.getElementById("ppainel-mais");
+  if (!painelMais) return;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "btn-logoff-auto";
+  btn.className = "btn-secundario-mini";
+  btn.style.cssText = "width:100%; justify-content:center; margin-top:12px; color:#dc2626; border-color:#fecaca; padding:12px;";
+  btn.innerHTML = `<i data-lucide="log-out"></i> Sair da conta`;
+  btn.onclick = sairDaConta;
+  painelMais.appendChild(btn);
+  atualizarIcones();
+}
+
 // ==========================================
 // 1. CATEGORIAS E MODALIDADES
 // ==========================================
@@ -200,7 +215,7 @@ function navegar(tela) {
 
   if (tela === "mapas") setTimeout(inicializarMapaExplorar, 150);
   if (tela === "desafios") renderizarDesafios();
-  if (tela === "voce") { atualizarPerfil(); renderizarGaleriaFotos(); renderizarAppsParceiros(); }
+  if (tela === "voce") { atualizarPerfil(); renderizarGaleriaFotos(); renderizarAppsParceiros(); garantirBotaoLogoff(); }
   if (tela === "inicio") renderizarFeed();
   if (tela === "treino") renderizarCategoriasModalidades(document.getElementById("busca-modalidade")?.value || "");
   atualizarIcones();
@@ -215,6 +230,7 @@ function alternarAbaPerfil(aba) {
   });
   if (aba === "galeria") renderizarGaleriaFotos();
   if (aba === "progresso") atualizarDashboardProgresso();
+  if (aba === "mais") garantirBotaoLogoff();
   atualizarIcones();
 }
 
@@ -886,6 +902,7 @@ function atualizarPerfil() {
   if (lista) lista.innerHTML = hist.length ? hist.map(t => `<div class="ultimo-treino"><span>${t.data} • <strong>${t.modalidade}</strong></span><strong>${formatarHMS(t.tempoSeg || 0)}</strong></div>`).join("") : `<p class="texto-cinza">Nenhum treino registrado ainda.</p>`;
 
   atualizarDashboardProgresso();
+  garantirBotaoLogoff();
   atualizarIcones();
 }
 
@@ -1290,5 +1307,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderizarCategoriasModalidades();
   renderizarAppsParceiros();
   atualizarPerfil();
+  garantirBotaoLogoff();
   atualizarIcones();
 });
